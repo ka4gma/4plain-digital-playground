@@ -1,0 +1,105 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Experimento 01: campo de deformação da onda (isolado)</title>
+<style>
+  html, body { margin: 0; background: #050505; color: #b8b8b8; font: 12px/1.4 system-ui; }
+  .grid { display: grid; grid-template-columns: repeat(2, 640px); gap: 12px; padding: 12px; }
+  body.full .grid { display: block; padding: 0; }
+  .panel { position: relative; width: 640px; height: 400px; overflow: hidden; background: #050505; outline: 1px solid #2a2a2a; }
+  body.full .panel { width: 100vw; height: 100vh; }
+  .lbl { position: absolute; left: 8px; top: 6px; z-index: 5; color: #8a8a8a; font-size: 11px; pointer-events: none; text-shadow: 0 0 4px #050505; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+</style>
+<div class="grid" id="g"></div>
+<script type="module">
+import { createWaveField, svgFallback } from './wave-field.js';
+
+const q = new URLSearchParams(location.search);
+const only = q.get('only');
+const copies = Number(q.get('n') || 1);
+const passes = Number(q.get('p') || 1); // só para teste de carga: repete o desenho no mesmo quadro
+if (q.has('full')) document.body.classList.add('full');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const g = document.getElementById('g');
+const fields = [];
+
+// painéis: lens = 'mouse' | [x, y, r] | null ; freeze = t fixo (estático) | null ; nogl = força o fallback
+const panels = [
+  { id: 'original', label: 'Onda original: 7 curvas da cúbica 17:3 (SVG estático, como no V3)', svg: true },
+  { id: 'campo', label: 'Campo de deformação: animado, sem lente', lens: null, freeze: null },
+  { id: 'lente', label: 'Interação com a lente (mova o mouse): o campo relaxa dentro e é empurrado fora', lens: 'mouse', freeze: null },
+  { id: 'estatico', label: 'Estado estático: quadro fixo (reduced motion), lente fixa', lens: [330, 190, 150], freeze: 3.0 },
+  { id: 'fallback', label: 'Fallback sem WebGL: SVG com as 7 curvas', nogl: true },
+  { id: 'animado-lente', label: 'Animado com lente (mesmo painel, lente em repouso)', lens: [330, 190, 150], freeze: null },
+];
+
+for (const spec of panels) {
+  if (only && only !== spec.id) continue;
+  const d = document.createElement('div');
+  d.className = 'panel';
+  d.id = spec.id;
+  d.innerHTML = `<div class="lbl">${spec.label}</div>`;
+  g.appendChild(d);
+  if (spec.svg) {
+    d.insertAdjacentHTML('beforeend', svgFallback(640, 400));
+    continue;
+  }
+  for (let i = 0; i < copies; i += 1) {
+    const c = document.createElement('canvas');
+    d.appendChild(c);
+    const wf = createWaveField(c, { forceNoGL: spec.nogl });
+    if (!wf.supported && i === 0) d.insertAdjacentHTML('beforeend', svgFallback(640, 400));
+    fields.push({ wf, spec, panel: d, target: spec.lens === 'mouse' ? [320, 190] : null });
+  }
+}
+
+addEventListener('pointermove', (e) => {
+  for (const f of fields) {
+    if (f.spec.lens !== 'mouse') continue;
+    const r = f.panel.getBoundingClientRect();
+    f.target = [e.clientX - r.left, e.clientY - r.top];
+  }
+});
+
+// Único loop de quadros (no app: gsap.ticker). Pausa fora da viewport; reduced motion = quadro fixo.
+const t0 = performance.now();
+const frames = [];
+let last = t0;
+let drawn = 0;
+function frame(now) {
+  frames.push(now - last);
+  last = now;
+  const t = reduce ? 3.0 : (now - t0) / 1000;
+  for (const f of fields) {
+    const { wf, spec } = f;
+    if (!wf.state.visible) continue;
+    let p = Array.isArray(spec.lens) ? spec.lens : f.target;
+    if (p) {
+      wf.state.lens = [p[0], p[1]];
+      wf.state.lensR = Array.isArray(spec.lens) ? spec.lens[2] : 150;
+      wf.state.phase = (p[0] / f.panel.clientWidth - 0.5) * 0.16;
+    }
+    const tt = spec.freeze ?? window.__t ?? t;
+    // quadro estático (reduced motion, painel congelado): só redesenha se a lente ou o tamanho mudou
+    const still = reduce || spec.freeze != null || window.__t != null;
+    const key = still ? `${tt}|${wf.state.lens}|${wf.state.lensR}|${f.panel.clientWidth}x${f.panel.clientHeight}` : null;
+    if (still && key === f.key) continue;
+    f.key = key;
+    let ok = false;
+    for (let k = 0; k < passes; k += 1) ok = wf.render(tt);
+    if (ok) drawn += 1;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+window.__stats = () => {
+  const f = frames.slice(3).sort((a, b) => a - b);
+  const avg = f.reduce((s, v) => s + v, 0) / f.length;
+  return { n: f.length, fps: Math.round(1000 / avg), avg: +avg.toFixed(1), p95: +f[Math.floor(f.length * 0.95)].toFixed(1), max: +f[f.length - 1].toFixed(1), canvases: fields.length, supported: fields.every((x) => x.wf.supported || x.spec.nogl), drawn };
+};
+window.__reset = () => { frames.length = 0; drawn = 0; };
+window.__setT = (t) => { window.__t = t; };
+window.__lensAt = (x, y, r) => { for (const f of fields) if (f.spec.lens === 'mouse') { f.spec = { ...f.spec, lens: [x, y, r] }; } };
+window.__ready = true;
+</script>

@@ -1,0 +1,680 @@
+/*
+ * M4 Works. Índice (Figma 216:128 / mobile 221:352) e 4 páginas de obra (216:171, 216:231, 215:289, 216:289 / mobile 221:180, 227, 274, 305).
+ * Quadro 1440 × 900 (desktop) e 390 × 844 (mobile); --u = 1 px de design, escalando pela largura e pela altura (como o Manifesto).
+ * Sem JS: o índice é uma lista de âncoras e as 4 obras ficam empilhadas abaixo. Com JS (`data-works='on'` no <section>) as obras
+ * viram uma camada sobreposta que abre em círculo a partir do clique.
+ */
+.section {
+  position: relative;
+}
+
+.indexWrap {
+  position: relative;
+}
+
+.detailWrap {
+  position: relative;
+}
+
+.section[data-works='on'] .detailWrap {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  visibility: hidden;
+}
+
+.section[data-works='on'][data-open] .detailWrap {
+  visibility: visible;
+}
+
+.scope {
+  height: 100%;
+}
+
+.layer {
+  --stage-w: min(100cqw, 1440px);
+  --u: min(calc(var(--stage-w) / 1440), calc(100svh / 900));
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+}
+
+/* Obras abertas: opacas (cobrem o índice durante a abertura em círculo). A Bio usa o próprio lime/olive. */
+.detail .layer {
+  background: var(--ps-surface);
+}
+
+/* Lente aberta numa obra: a textura do fundo da camada revelada aparece (a Bio é olive e mantém o fundo cheio). */
+.detail[data-mode='revealed']:not([data-slug='bio-4plain']) .layer {
+  background: transparent;
+}
+
+.stage {
+  position: relative;
+  flex: none;
+  width: calc(var(--u) * 1440);
+  height: calc(var(--u) * 900);
+}
+
+.rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--ps-hairline);
+  pointer-events: none;
+}
+
+/* ================= ÍNDICE ================= */
+.idxRuleB {
+  position: absolute;
+  left: calc(var(--u) * -400);
+  right: calc(var(--u) * -400);
+  top: calc(var(--u) * 804);
+  height: 1px;
+  background: var(--ps-hairline);
+}
+
+.list {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.band {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  top: calc(var(--u) * (135 + 140 * var(--i)));
+  height: calc(var(--u) * 140);
+}
+
+.bandLink:focus-visible {
+  outline-offset: -3px; /* a faixa tem a largura da tela: o anel por dentro não sai da viewport */
+}
+
+.bandLink {
+  position: absolute;
+  inset: 0;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+
+.title {
+  position: absolute;
+  top: calc(var(--u) * 15);
+  left: calc(var(--u) * var(--x));
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(var(--u) * 112);
+  line-height: calc(var(--u) * 110);
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ps-text-body);
+}
+
+/* Camada revelada: palavra cheia (olive sobre lime). */
+.titleSolid {
+  color: var(--ps-text-display);
+  -webkit-text-stroke: 0;
+}
+
+/* Linha ativa (hover/foco): sobreposição lime que aparece por opacidade (só opacidade anima). */
+.title[data-text]::after {
+  content: attr(data-text);
+  content: attr(data-text) / '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--lime-500);
+  -webkit-text-stroke: 1px var(--lime-500);
+  opacity: 0;
+  transition: opacity var(--ps-duration-micro) var(--ps-ease-out);
+}
+
+.meta {
+  position: absolute;
+  top: calc(var(--u) * 59);
+  right: calc(var(--u) * 64);
+  margin: 0;
+  color: var(--ps-text-strong); /* sobre a textura de pontos o cinza de corpo perdia contraste */
+  white-space: nowrap;
+}
+
+.idxNote {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 832);
+  width: calc(var(--u) * 640);
+  margin: 0;
+  font-size: max(calc(var(--u) * 13), 0.875rem);
+  line-height: 1.5;
+  color: var(--ps-text-strong);
+}
+
+.idxNoteM {
+  display: none;
+}
+
+/* Lente do índice: o mock da obra ativa aparece dentro dela (camada revelada), sob o texto. */
+.idxMock {
+  position: absolute;
+  opacity: 0;
+  transition: opacity var(--ps-duration-micro) var(--ps-ease-out);
+  pointer-events: none;
+}
+
+/* O loop da página só roda na prévia da obra ativa (as demais ficam paradas, fora da vista). */
+.idxMock img {
+  animation-play-state: paused;
+}
+
+.idxMock[data-slug='metodo-eixo'] {
+  left: calc(var(--u) * 600);
+  top: calc(var(--u) * 150);
+  width: calc(var(--u) * 640);
+  height: calc(var(--u) * 430);
+}
+.idxMock[data-slug='bicho-de-casa'] {
+  left: calc(var(--u) * 480);
+  top: calc(var(--u) * 200);
+  width: calc(var(--u) * 800);
+  height: calc(var(--u) * 350);
+}
+.idxMock[data-slug='personal-trainer'] {
+  left: calc(var(--u) * 560);
+  top: calc(var(--u) * 160);
+  width: calc(var(--u) * 700);
+  height: calc(var(--u) * 437);
+}
+.idxMock[data-slug='bio-4plain'] {
+  left: calc(var(--u) * 700);
+  top: calc(var(--u) * 120);
+  width: calc(var(--u) * 340);
+  height: calc(var(--u) * 462);
+}
+
+:global([data-reveal-scope='works'][data-active='metodo-eixo']) .band[data-slug='metodo-eixo'] .title::after,
+:global([data-reveal-scope='works'][data-active='bicho-de-casa']) .band[data-slug='bicho-de-casa'] .title::after,
+:global([data-reveal-scope='works'][data-active='personal-trainer']) .band[data-slug='personal-trainer'] .title::after,
+:global([data-reveal-scope='works'][data-active='bio-4plain']) .band[data-slug='bio-4plain'] .title::after,
+:global([data-reveal-scope='works'][data-active='metodo-eixo']) .idxMock[data-slug='metodo-eixo'],
+:global([data-reveal-scope='works'][data-active='bicho-de-casa']) .idxMock[data-slug='bicho-de-casa'],
+:global([data-reveal-scope='works'][data-active='personal-trainer']) .idxMock[data-slug='personal-trainer'],
+:global([data-reveal-scope='works'][data-active='bio-4plain']) .idxMock[data-slug='bio-4plain'] {
+  opacity: 1;
+}
+
+:global([data-reveal-scope='works'][data-active='metodo-eixo']) .idxMock[data-slug='metodo-eixo'] img,
+:global([data-reveal-scope='works'][data-active='bicho-de-casa']) .idxMock[data-slug='bicho-de-casa'] img,
+:global([data-reveal-scope='works'][data-active='personal-trainer']) .idxMock[data-slug='personal-trainer'] img,
+:global([data-reveal-scope='works'][data-active='bio-4plain']) .idxMock[data-slug='bio-4plain'] img {
+  animation-play-state: running;
+}
+
+/* Posição horizontal de cada título (Figma 216:128). */
+.band[data-slug='metodo-eixo'] {
+  --x: 64;
+}
+.band[data-slug='bicho-de-casa'] {
+  --x: 224;
+}
+.band[data-slug='personal-trainer'] {
+  --x: 64;
+}
+.band[data-slug='bio-4plain'] {
+  --x: 320;
+}
+
+/* ================= OBRAS ================= */
+.detail {
+  display: block;
+}
+
+.section[data-works='on'] .detail {
+  display: none;
+}
+
+.section[data-works='on'][data-open='metodo-eixo'] .detail[data-slug='metodo-eixo'],
+.section[data-works='on'][data-open='bicho-de-casa'] .detail[data-slug='bicho-de-casa'],
+.section[data-works='on'][data-open='personal-trainer'] .detail[data-slug='personal-trainer'],
+.section[data-works='on'][data-open='bio-4plain'] .detail[data-slug='bio-4plain'] {
+  display: block;
+}
+
+/* Bio 4PLAIN: a obra inteira é lime (plano) e olive (revelado), como no Figma 216:289. */
+.detail[data-slug='bio-4plain'][data-mode='plain'] {
+  --ps-surface: var(--lime-500);
+  --ps-surface-raised: var(--olive-950);
+  --ps-hairline: var(--lime-800);
+  --ps-text-display: var(--lime-800);
+  --ps-text-body: var(--olive-950);
+  --ps-text-strong: var(--olive-950);
+  --ps-nav-link: var(--neutral-950);
+}
+.detail[data-slug='bio-4plain'][data-mode='revealed'] {
+  --ps-surface: var(--olive-950);
+  --ps-surface-raised: var(--neutral-900);
+  --ps-hairline: var(--neutral-800);
+  --ps-text-display: var(--lime-500);
+  --ps-text-body: var(--neutral-150);
+  --ps-text-strong: var(--neutral-100);
+  --ps-nav-link: var(--lime-500);
+}
+
+.dHead {
+  position: absolute;
+  inset: 0 0 auto 0;
+  height: calc(var(--u) * 96);
+  color: var(--ps-text-strong);
+}
+
+.dBack,
+.dNext {
+  position: absolute;
+  top: calc(var(--u) * 40);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ps-text-strong);
+  cursor: pointer;
+  font-family: inherit;
+  min-height: 1rem;
+}
+
+.dBack {
+  left: calc(var(--u) * 64);
+}
+
+.dNext {
+  right: calc(var(--u) * 64);
+}
+
+.dBack[tabindex='-1'],
+.dNext[aria-hidden='true'] {
+  cursor: default;
+}
+
+.dIcon {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: square;
+}
+
+.dCount {
+  position: absolute;
+  top: calc(var(--u) * 40);
+  left: calc(var(--u) * 660);
+  width: calc(var(--u) * 120);
+  margin: 0;
+  text-align: center;
+  color: var(--ps-text-strong);
+}
+
+.dRule {
+  position: absolute;
+  left: calc(var(--u) * -400);
+  right: calc(var(--u) * -400);
+  top: calc(var(--u) * 96);
+  height: 1px;
+  background: var(--ps-hairline);
+}
+
+.dTitle {
+  position: absolute;
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1px var(--ps-text-display);
+}
+
+.dTitle:focus {
+  outline: none;
+}
+
+.detail[data-mode='revealed'] .dTitle {
+  color: var(--ps-text-display);
+  -webkit-text-stroke: 0;
+}
+
+.tD {
+  display: block;
+}
+
+.tM {
+  display: none;
+}
+
+.dCol {
+  position: absolute;
+  margin: 0;
+}
+
+.spec {
+  margin: 0;
+  padding: 0;
+  border-top: 1px solid var(--ps-hairline);
+}
+
+.row {
+  display: grid;
+  grid-template-columns: calc(var(--u) * 120) 1fr;
+  align-items: start;
+  padding-block: calc(var(--u) * 12);
+  border-bottom: 1px solid var(--ps-hairline);
+}
+
+.row dt {
+  margin: 0;
+  padding-top: calc(var(--u) * 2);
+  color: var(--ps-text-body);
+}
+
+.row dd {
+  margin: 0;
+  font-size: max(calc(var(--u) * 13), 0.875rem);
+  line-height: calc(var(--u) * 20);
+  color: var(--ps-text-strong);
+}
+
+.vM {
+  display: none;
+}
+
+.desc {
+  margin: calc(var(--u) * 24) 0 0;
+  font-size: max(calc(var(--u) * 18), 0.9375rem);
+  line-height: 1.55;
+  color: var(--ps-text-body);
+}
+
+.metaLine {
+  display: none;
+  margin: 0;
+  color: var(--ps-text-body);
+}
+
+.dMock {
+  position: absolute;
+  pointer-events: none;
+}
+
+/* ---- Método Eixo (216:171) ---- */
+.detail[data-slug='metodo-eixo'] .dTitle {
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 811);
+  width: calc(var(--u) * 681);
+  font-size: calc(var(--u) * 140);
+  line-height: calc(var(--u) * 122);
+  transform-origin: 0 0;
+  transform: rotate(-90deg);
+}
+.detail[data-slug='metodo-eixo'] .dCol {
+  left: calc(var(--u) * 340);
+  top: calc(var(--u) * 140);
+  width: calc(var(--u) * 380);
+}
+.detail[data-slug='metodo-eixo'] .dMock {
+  left: calc(var(--u) * 700);
+  top: calc(var(--u) * 420);
+  width: calc(var(--u) * 740);
+  height: calc(var(--u) * 497);
+}
+
+/* ---- Bicho de Casa (216:231) ---- */
+.detail[data-slug='bicho-de-casa'] .dTitle {
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 128);
+  font-size: calc(var(--u) * 158);
+  line-height: calc(var(--u) * 139);
+}
+.detail[data-slug='bicho-de-casa'] .dCol {
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 500);
+  width: calc(var(--u) * 400);
+}
+.detail[data-slug='bicho-de-casa'] .dMock {
+  left: calc(var(--u) * 520);
+  top: calc(var(--u) * 420);
+  width: calc(var(--u) * 920);
+  height: calc(var(--u) * 402);
+}
+
+/* ---- Personal Trainer (215:289) ---- */
+.detail[data-slug='personal-trainer'] .dTitle {
+  left: calc(var(--u) * 640);
+  top: calc(var(--u) * 660);
+  font-size: calc(var(--u) * 112);
+  line-height: calc(var(--u) * 110);
+}
+.detail[data-slug='personal-trainer'] .dCol {
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 140);
+  width: calc(var(--u) * 420);
+}
+.detail[data-slug='personal-trainer'] .dMock {
+  left: calc(var(--u) * 620);
+  top: calc(var(--u) * 130);
+  width: calc(var(--u) * 820);
+  height: calc(var(--u) * 512);
+}
+.dMockPhone {
+  position: absolute;
+  left: calc(var(--u) * 360);
+  top: calc(var(--u) * 420);
+  width: calc(var(--u) * 250);
+  height: calc(var(--u) * 540);
+  pointer-events: none;
+}
+.detail:not([data-slug='personal-trainer']) .dMockPhone {
+  display: none;
+}
+
+/* ---- Bio 4PLAIN (216:289) ---- */
+.detail[data-slug='bio-4plain'] .dTitle {
+  left: calc(var(--u) * 640);
+  top: calc(var(--u) * 128);
+  font-size: calc(var(--u) * 158);
+  line-height: calc(var(--u) * 139);
+}
+.detail[data-slug='bio-4plain'] .dCol {
+  left: calc(var(--u) * 640);
+  top: calc(var(--u) * 500);
+  width: calc(var(--u) * 560);
+}
+.detail[data-slug='bio-4plain'] .dMock {
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 140);
+  width: calc(var(--u) * 500);
+  height: calc(var(--u) * 680);
+}
+
+/* ================= MOBILE (390 × 844) ================= */
+@media (max-width: 767px) {
+  .layer {
+    --stage-w: min(100cqw, 741px);
+    --u: calc(var(--stage-w) / 390);
+  }
+
+  .stage {
+    width: calc(var(--u) * 390);
+    height: calc(var(--u) * 844);
+  }
+
+  /* índice */
+  .idxRuleB {
+    top: calc(var(--u) * 748);
+  }
+  .band {
+    top: calc(var(--u) * (86 + 96 * var(--i)));
+    height: calc(var(--u) * 96);
+  }
+  .title {
+    top: calc(var(--u) * 10);
+    left: calc(var(--u) * 20) !important;
+    font-size: calc(var(--u) * 48);
+    line-height: calc(var(--u) * 48);
+  }
+  .meta {
+    top: calc(var(--u) * 62);
+    left: calc(var(--u) * 20);
+    right: auto;
+  }
+  .idxNote {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 768);
+    width: calc(var(--u) * 350);
+    font-size: max(calc(var(--u) * 12), 0.875rem);
+  }
+  .idxNoteD {
+    display: none;
+  }
+  .idxNoteM {
+    display: block;
+  }
+  /* frase inteira em caixa-alta com espaçamento largo cansa: nota em frase normal */
+  .idxNote.idxNoteM {
+    text-transform: none;
+    letter-spacing: 0;
+    font-weight: 400;
+    line-height: 1.5;
+  }
+  .idxMock[data-slug] {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 150);
+    width: calc(var(--u) * 350);
+    height: calc(var(--u) * 260);
+  }
+  .idxMock[data-slug='bio-4plain'] {
+    left: calc(var(--u) * 100);
+    width: calc(var(--u) * 190);
+    height: calc(var(--u) * 258);
+  }
+
+  /* obras */
+  .dRule {
+    top: calc(var(--u) * 64);
+  }
+  .dHead {
+    height: calc(var(--u) * 64);
+  }
+  .dBack,
+  .dCount {
+    top: calc(var(--u) * 24);
+  }
+  .dBack {
+    left: calc(var(--u) * 20);
+    gap: calc(var(--u) * 8);
+  }
+  .dCount {
+    left: auto;
+    right: calc(var(--u) * 20);
+    width: auto;
+    text-align: right;
+  }
+  .dNext {
+    display: none;
+  }
+  .tD {
+    display: none;
+  }
+  .tM {
+    display: block;
+  }
+  .dTitle {
+    left: calc(var(--u) * 20) !important;
+    font-size: calc(var(--u) * 72) !important;
+    line-height: calc(var(--u) * 64) !important;
+    transform: none !important;
+    width: auto !important;
+  }
+  .dTitle {
+    top: calc(var(--u) * 84) !important;
+  }
+  .detail[data-slug='bicho-de-casa'] .dTitle {
+    top: calc(var(--u) * 252) !important;
+  }
+  .dCol {
+    left: calc(var(--u) * 20) !important;
+    width: calc(var(--u) * 350) !important;
+    top: calc(var(--u) * 520) !important;
+  }
+  .detail[data-slug='bio-4plain'] .dCol {
+    top: calc(var(--u) * 510) !important;
+  }
+  .row {
+    grid-template-columns: calc(var(--u) * 110) 1fr;
+    padding-block: calc(var(--u) * 10);
+  }
+  .row[data-row='scope'] {
+    display: none;
+  }
+  .vD {
+    display: none;
+  }
+  .vM {
+    display: inline;
+  }
+  .desc {
+    margin-top: calc(var(--u) * 16);
+    font-size: max(calc(var(--u) * 16), 0.9375rem);
+  }
+  .detail[data-slug='metodo-eixo'] .dMock {
+    left: 0;
+    top: calc(var(--u) * 236);
+    width: calc(var(--u) * 390);
+    height: calc(var(--u) * 262);
+  }
+  .detail[data-slug='bicho-de-casa'] .dMock {
+    left: 0;
+    top: calc(var(--u) * 64);
+    width: calc(var(--u) * 390);
+    height: calc(var(--u) * 171);
+  }
+  .detail[data-slug='personal-trainer'] .dMock {
+    left: 0;
+    top: calc(var(--u) * 232);
+    width: calc(var(--u) * 390);
+    height: calc(var(--u) * 244);
+  }
+  .dMockPhone {
+    left: calc(var(--u) * 214);
+    top: calc(var(--u) * 410);
+    width: calc(var(--u) * 160);
+    height: calc(var(--u) * 346);
+  }
+  .detail[data-slug='bio-4plain'] .dMock {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 236);
+    width: calc(var(--u) * 350);
+    height: calc(var(--u) * 250);
+    --fh: 71.4cqw; /* altura do quadro em cqw (250 / 350), para a rolagem da página da Bio */
+  }
+  /* Personal Trainer mobile: sem tabela; só a linha de natureza e o texto curto ao lado do mock */
+  .detail[data-slug='personal-trainer'] .spec {
+    display: none;
+  }
+  .detail[data-slug='personal-trainer'] .metaLine {
+    display: block;
+  }
+  .detail[data-slug='personal-trainer'] .desc {
+    width: calc(var(--u) * 172);
+    margin-top: calc(var(--u) * 8);
+    font-size: calc(var(--u) * 13);
+  }
+}

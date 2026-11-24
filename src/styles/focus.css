@@ -1,0 +1,20 @@
+:focus-visible {
+  outline: 2px solid var(--ps-focus-ring);
+  outline-offset: 2px;
+}
+
+.skip-link {
+  position: fixed;
+  left: var(--ps-margin-m);
+  top: 0.5rem;
+  z-index: 100;
+  padding: 0.75rem 1rem;
+  background: var(--lime-500);
+  color: var(--olive-950);
+  font-weight: 600;
+  transform: translateY(-200%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}

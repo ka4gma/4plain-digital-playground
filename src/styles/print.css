@@ -1,0 +1,59 @@
+/* Impressão (Figma F3): estado plano, fundo claro, sem lente. Sem pin, sem sobreposição, sem camadas decorativas. */
+@media print {
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+  }
+
+  [data-lens-layer='revealed'],
+  [data-lens-overlay],
+  canvas[data-halftone],
+  [data-pl-root],
+  [data-lime],
+  .skip-link {
+    display: none !important;
+  }
+
+  /* cenas presas viram blocos em sequência */
+  [data-scrub='on'] {
+    height: auto !important;
+  }
+
+  [data-scrub='on'] > div {
+    position: static !important;
+    height: auto !important;
+  }
+
+  [data-scrub='on'] div:has(> [data-i]) {
+    position: static !important;
+  }
+
+  [data-scrub='on'] [data-lens-layer='plain'] > div > div {
+    height: auto !important;
+  }
+
+  [data-scrub='on'] [data-i] {
+    position: relative !important;
+    inset: auto !important;
+    height: calc(var(--u) * 900) !important;
+    opacity: 1 !important;
+  }
+
+  section {
+    min-height: 0 !important;
+    break-inside: avoid;
+    background: #fff !important;
+  }
+
+  section *,
+  section *::before,
+  section *::after {
+    color: #000 !important;
+    -webkit-text-stroke-color: #000 !important;
+    background-image: none !important;
+    box-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "figmaFile": "aUAXsTdOmQ82XpDjuRX77t",
+  "page": { "name": "Digital Playground", "id": "210:112" },
+  "heroA_v2": {
+    "section": "245:383",
+    "desktopPlain": "245:384",
+    "desktopLens": "245:409",
+    "spec": "247:473",
+    "criticalReview": "247:580",
+    "mobilePlain": "247:383",
+    "mobileLoupe": "247:402"
+  },
+  "brand": {
+    "symbolSource": "17:2 (componentes) e PNG da marca; vetor reconstruído e medido",
+    "wave": "17:3 → nó 26:69 'Wave Shape': cúbica (0,20.78) (360,92.78) (1080,-51.21) (1440,20.78)"
+  },
+  "tokens": {
+    "export": "figma/tokens.figma.json",
+    "lensCollection": "VariableCollectionId:210:113",
+    "staticCollection": "VariableCollectionId:210:121"
+  },
+  "protectedFingerprints": {
+    "1:2": { "nodes": 82, "hash": "9d602209" },
+    "17:2": { "nodes": 108, "hash": "f8f6cb2c" },
+    "17:3": { "nodes": 112, "hash": "70c793c4" },
+    "page 0:1 (topo)": { "nodes": 19, "hash": "b4d5758d", "descendants": 2459 },
+    "Page 2 (7:2)": { "nodes": 12, "hash": "9c39f29d", "descendants": 45032 }
+  },
+  "codeOnlyTokens": ["--ps-perceived"]
+}

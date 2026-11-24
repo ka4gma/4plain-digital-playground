@@ -1,0 +1,41 @@
+// QA: a lente existe em todas as larguras, inclusive no mobile (390), com a lupa acima do dedo. Só leitura.
+import { chromium } from '@playwright/test';
+import path from 'node:path';
+import os from 'node:os';
+import { mkdirSync } from 'node:fs';
+const base = process.env.BASE ?? 'http://127.0.0.1:3102';
+const out = 'docs/evidence/mobile-lente';
+mkdirSync(out, { recursive: true });
+const shell = path.join(os.homedir(), 'AppData/Local/ms-playwright/chromium_headless_shell-1243/chrome-headless-shell-win64/chrome-headless-shell.exe');
+const b = await chromium.launch({ executablePath: shell, args: ['--use-gl=angle', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
+const logs = [];
+const check = (n, ok, d = '') => console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}  ${d}`);
+const ctx = await b.newContext({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, deviceScaleFactor: 2 });
+const p = await ctx.newPage();
+p.on('console', (m) => ['error', 'warning'].includes(m.type()) && !m.text().includes('GL Driver') && !m.text().includes('ReadPixels') && logs.push(m.text().slice(0, 160)));
+p.on('pageerror', (e) => logs.push(String(e)));
+await p.goto(`${base}/?preloader=0&gov=0`, { waitUntil: 'networkidle' });
+await p.waitForFunction(() => !!document.documentElement.dataset.lensReady);
+await p.waitForTimeout(1200);
+const s = await p.evaluate(() => ({ lensOn: document.documentElement.classList.contains('lens-on'), ready: document.documentElement.dataset.lensReady, layers: [...document.querySelectorAll('[data-lens-layer="revealed"]')].filter((l) => getComputedStyle(l).display !== 'none').length }));
+check('390: lente ligada (html.lens-on, camadas reveladas ativas)', s.lensOn && s.ready === '1' && s.layers >= 1, JSON.stringify(s));
+// varredura automática: a lupa aparece sozinha
+await p.waitForTimeout(2500);
+const ring = await p.evaluate(() => { const r = document.querySelector('#topo [data-lens-overlay] > div'); return r && !r.hidden ? Math.round(r.getBoundingClientRect().width) : null; });
+check('390: a lupa aparece (varredura) com ~168 px', ring !== null && Math.abs(ring - 168) <= 10, String(ring));
+await p.screenshot({ path: `${out}/390-hero-varredura.png` });
+// toque e arraste: lupa 144 px acima do dedo
+const cdp = await ctx.newCDPSession(p);
+await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 500 }] });
+await p.waitForTimeout(500);
+const pos = await p.evaluate(() => { const r = document.querySelector('#topo [data-lens-overlay] > div'); const b = r?.getBoundingClientRect(); return b ? { cy: Math.round(b.top + b.height / 2), w: Math.round(b.width) } : null; });
+await p.screenshot({ path: `${out}/390-hero-toque.png` });
+check('390: ao tocar, a lupa fica acima do dedo (~144 px)', pos !== null && pos.cy < 500 - 100 && pos.cy > 500 - 190, JSON.stringify(pos));
+await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+await p.evaluate(() => window.scrollTo(0, document.getElementById('manifesto').getBoundingClientRect().top + window.scrollY));
+await p.waitForTimeout(600);
+const hint = await p.evaluate(() => { const h = document.querySelector('#manifesto [class*="hintM"]'); return h ? getComputedStyle(h).display : 'none'; });
+check('390: dica "Na lupa…" do Manifesto visível', hint === 'block', hint);
+check('console sem erros', logs.length === 0, logs.slice(0, 3).join(' | '));
+await ctx.close();
+await b.close();

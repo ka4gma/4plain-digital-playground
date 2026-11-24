@@ -1,0 +1,144 @@
+/*
+ * Páginas reais dos 4 estudos (imagens exportadas do Figma, public/works), em loop. O quadro (`.frame`) recebe largura e altura do layout
+ * que o usa. Plano = página apagada (cinza); revelado = cores da página (a lente "percebe" o valor do estudo).
+ * Só `transform` anima: um passeio de câmera (zoom e deslocamento) por trechos da página, ou a rolagem da página inteira (Bio).
+ * Em cada keyframe: translate(-s·fx·100%, -s·fy·100%) scale(s) com origem 0 0 mostra a janela (fx, fy, largura 1/s) da imagem.
+ */
+.frame {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: inline-size;
+  overflow: hidden;
+  background: #0b0b0b;
+}
+
+.frame[data-mode='plain'] {
+  filter: grayscale(1) brightness(0.6) contrast(1.05);
+}
+
+.shot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transform-origin: 0 0;
+  will-change: transform;
+  pointer-events: none;
+  user-select: none;
+}
+
+.shot[data-kind='metodo-eixo'] {
+  animation: tour-eixo 18s ease-in-out infinite;
+}
+.shot[data-kind='bicho-de-casa'] {
+  animation: tour-bicho 16s ease-in-out infinite;
+}
+.shot[data-kind='personal-trainer'] {
+  animation: tour-pt 16s ease-in-out infinite;
+}
+.shot[data-kind='personal-trainer-mobile'] {
+  animation: tour-pt-mobile 14s ease-in-out infinite;
+}
+/* Bio: a página inteira (600 × 1318) rola do topo ao fim e volta. Altura da página = 219,7 cqw; --fh = altura do quadro em cqw. */
+.shot[data-kind='bio-4plain'] {
+  height: auto;
+  object-fit: fill;
+  animation: scroll-bio 14s ease-in-out infinite;
+}
+
+@keyframes tour-eixo {
+  0%,
+  12% {
+    transform: translate(0, 0) scale(1);
+  }
+  22%,
+  42% {
+    transform: translate(-8.06%, -6.45%) scale(1.613);
+  }
+  52%,
+  72% {
+    transform: translate(-100%, -28%) scale(2);
+  }
+  82%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes tour-bicho {
+  0%,
+  12% {
+    transform: translate(0, 0) scale(1);
+  }
+  24%,
+  44% {
+    transform: translate(-35%, -67.5%) scale(2.5);
+  }
+  56%,
+  76% {
+    transform: translate(-66.7%, -20%) scale(1.667);
+  }
+  88%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes tour-pt {
+  0%,
+  12% {
+    transform: translate(0, 0) scale(1);
+  }
+  24%,
+  44% {
+    transform: translate(-9.09%, -25.45%) scale(1.818);
+  }
+  56%,
+  76% {
+    transform: translate(-100%, -20%) scale(2);
+  }
+  88%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes tour-pt-mobile {
+  0%,
+  15% {
+    transform: translate(0, 0) scale(1);
+  }
+  40%,
+  65% {
+    transform: translate(-30%, -7.5%) scale(1.5);
+  }
+  90%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+}
+
+@keyframes scroll-bio {
+  0%,
+  10% {
+    transform: translateY(0);
+  }
+  45%,
+  60% {
+    transform: translateY(calc(-1 * (219.7cqw - var(--fh, 136cqw))));
+  }
+  95%,
+  100% {
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shot {
+    animation: none;
+  }
+}

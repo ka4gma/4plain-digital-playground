@@ -1,0 +1,203 @@
+/*
+ * Cabeçalho (todas as cenas): barra preta pontilhada com a borda de baixo em onda e uma faixa lime-800 acompanhando a borda (a onda do fim do Hero,
+ * em escala menor). A barra e a faixa são recortadas por clip-path (HeaderWaves anima; o servidor entrega o quadro 0). --hh = altura do cabeçalho em
+ * px de design; a onda ocupa mais 32 px abaixo dele. O painel do menu continua livre para sair do cabeçalho.
+ */
+.header {
+  --hh: 96;
+  position: absolute;
+  inset: 0 0 auto 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: calc(var(--u) * var(--hh));
+  padding-inline: calc(var(--u) * 64);
+}
+
+/* Sangra até as bordas da tela (a cena tem no máximo 1440 px de palco, centrado): largura do contêiner da cena, centrada no palco. */
+.bar,
+.ribbon {
+  position: absolute;
+  left: 50%;
+  width: 100cqw;
+  margin-left: -50cqw;
+  top: 0;
+  height: calc(var(--u) * (var(--hh) + 32));
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Fundo permanente da identidade (#050505); a grade continua visível por baixo dos links. */
+.bar {
+  background-color: var(--neutral-950);
+  background-image: linear-gradient(90deg, var(--ps-header-line, var(--neutral-800)) 1px, transparent 1px);
+  /* a grade segue as colunas do palco de 1440 px, não a largura da tela */
+  background-size: calc(var(--u) * (1440 - 128) / 6) 100%;
+  background-position: calc(50% - var(--u) * 720 + var(--u) * 64) 0;
+  background-repeat: repeat-x;
+}
+
+.ribbon {
+  background: var(--lime-800);
+}
+
+/* Malha de pontos a 45° (a mesma da lente aberta), deslizando um passo por ciclo: loop sem salto, só transform. */
+.bar::before {
+  content: '';
+  position: absolute;
+  inset: -18px;
+  background-image:
+    radial-gradient(circle at 25% 25%, var(--ps-header-dot, rgba(255, 255, 255, 0.2)) 0 1.8px, transparent 2.4px),
+    radial-gradient(circle at 75% 75%, var(--ps-header-dot, rgba(255, 255, 255, 0.2)) 0 1.8px, transparent 2.4px);
+  background-size: 9px 9px;
+  animation: header-drift 1.8s linear infinite;
+}
+
+@keyframes header-drift {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(9px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .bar::before {
+    animation: none;
+  }
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  min-height: var(--ps-touch-min);
+  line-height: 0;
+}
+
+.logo {
+  width: calc(var(--u) * 60);
+  height: auto;
+}
+
+.nav {
+  display: block;
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  gap: max(calc(var(--u) * 40), 1.25rem);
+}
+
+.link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ps-touch-min);
+  color: var(--ps-nav-link);
+}
+
+.menu {
+  display: none;
+}
+
+.summary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.625rem;
+  min-height: var(--ps-touch-min);
+  color: var(--ps-nav-link);
+  cursor: pointer;
+  list-style: none;
+}
+
+.summary::-webkit-details-marker {
+  display: none;
+}
+
+.bars {
+  position: relative;
+  display: block;
+  width: calc(var(--u) * 18);
+  height: calc(var(--u) * 10);
+  border-block: calc(var(--u) * 2) solid currentColor;
+  height: calc(var(--u) * 10);
+}
+
+.bars::after {
+  content: none;
+}
+
+.panel {
+  position: absolute;
+  right: calc(var(--u) * 20);
+  top: calc(var(--u) * 64);
+  min-width: calc(var(--u) * 200);
+  padding: calc(var(--u) * 8) calc(var(--u) * 16);
+  background: var(--ps-panel, var(--ps-surface));
+  border: 1px solid var(--ps-hairline);
+}
+
+.panelLink {
+  display: flex;
+  align-items: center;
+  min-height: var(--ps-touch-min);
+  color: var(--ps-nav-link);
+}
+
+@media (max-width: 767px) {
+  .header {
+    --hh: 64;
+    padding-inline: calc(var(--u) * 20);
+  }
+
+  .bar {
+    background-size: calc(var(--u) * (390 - 40) / 4) 100%;
+    background-position: calc(50% - var(--u) * 195 + var(--u) * 20) 0;
+  }
+
+  .logo {
+    width: calc(var(--u) * 44);
+  }
+
+  .nav {
+    display: none;
+  }
+
+  .menu {
+    display: block;
+  }
+}
+
+/* Seção atual (Figma 217:176 e matriz H2 "Navegação ativa"): sublinhado lime de 2 px, 14 px abaixo do centro do texto, por scaleX em 200 ms (scroll spy). */
+.link::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(50% + var(--u) * 14);
+  height: 2px;
+  background: currentColor;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  transition: transform 200ms var(--ps-ease-out);
+}
+
+.link[aria-current="true"]::after,
+.link[data-current="true"]::after,
+:global(html[data-spy="trabalhos"]) .link[href="#trabalhos"]::after,
+:global(html[data-spy="trabalhos"]) .link[data-href="#trabalhos"]::after,
+:global(html[data-spy="processo"]) .link[href="#processo"]::after,
+:global(html[data-spy="processo"]) .link[data-href="#processo"]::after,
+:global(html[data-spy="capacidades"]) .link[href="#capacidades"]::after,
+:global(html[data-spy="capacidades"]) .link[data-href="#capacidades"]::after,
+:global(html[data-spy="contato"]) .link[href="#contato"]::after,
+:global(html[data-spy="contato"]) .link[data-href="#contato"]::after {
+  transform: scaleX(1);
+}
+
+.link[data-dim] {
+  color: var(--ps-text-strong);
+}

@@ -1,0 +1,180 @@
+/*
+ * Manifesto (Figma 213:120 / 213:149 / 213:160 e mobile 219:256 / 219:277). Quadro 1440 × 900 (desktop) e 390 × 844 (mobile).
+ * --u = 1 px de design; a composição inteira cabe na viewport (escala pela largura e pela altura) e fica centrada.
+ * Sem JS ou com movimento reduzido: texto todo aceso, sem pin. Com JS: `data-scrub='on'` no <section> liga o pin (sticky)
+ * e as palavras passam a acender com a rolagem (`--lit` por palavra, escrito pelo ManifestoScrub).
+ */
+.scope {
+  height: 100%;
+}
+
+.layer {
+  --stage-w: min(100cqw, 1440px);
+  --u: min(calc(var(--stage-w) / 1440), calc(100svh / 900));
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 100%;
+  min-height: 100svh;
+}
+
+.stage {
+  position: relative;
+  flex: none;
+  width: calc(var(--u) * 1440);
+  height: calc(var(--u) * 900);
+}
+
+/* Grade de 6 colunas, margem 64 (sete linhas verticais). */
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(90deg, var(--ps-hairline) 1px, transparent 1px);
+  background-size: calc((100% - var(--u) * 128) / 6) 100%;
+  background-position: calc(var(--u) * 64) 0;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
+
+.text {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 150);
+  width: calc(var(--u) * 1312);
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(var(--u) * 112);
+  line-height: calc(var(--u) * 110);
+  color: var(--ps-text-display);
+  word-break: break-word;
+}
+
+/*
+ * Palavra: o texto base fica no tom apagado; a sobreposição `::after` (mesmo texto, tom aceso) aparece por opacidade.
+ * Só opacidade anima. `/ ''` tira o conteúdo gerado da árvore de acessibilidade (o texto não é lido duas vezes).
+ */
+.word {
+  position: relative;
+  /* inline-block: a caixa da palavra é a própria linha (110 px), e a sobreposição `::after` cai exatamente sobre o texto base. */
+  display: inline-block;
+}
+
+.word::after {
+  content: attr(data-text);
+  content: attr(data-text) / '';
+  position: absolute;
+  left: 0;
+  top: 0;
+  white-space: nowrap;
+  color: var(--neutral-100);
+  opacity: var(--lit, 1);
+  pointer-events: none;
+}
+
+.word[data-emph]::after {
+  color: var(--lime-500);
+}
+
+/* Trilho de progresso: preenche de baixo para cima (como no Figma: y = 836 − altura). */
+.rail {
+  position: absolute;
+  left: calc(var(--u) * 32);
+  top: calc(var(--u) * 64);
+  width: max(2px, calc(var(--u) * 2));
+  height: calc(var(--u) * 772);
+  background: var(--neutral-800);
+}
+
+.railFill {
+  position: absolute;
+  inset: 0;
+  background: var(--lime-500);
+  transform: scaleY(var(--p, 1));
+  transform-origin: 50% 100%;
+}
+
+.hint {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 840);
+  margin: 0;
+  color: var(--ps-text-body);
+  white-space: nowrap;
+}
+
+.hintD {
+  font-size: max(calc(var(--u) * 13), 0.875rem);
+  line-height: calc(var(--u) * 20);
+}
+
+.hintM {
+  display: none;
+}
+
+/* Pin: o <section> fica alto e a cena fica presa (sticky) enquanto o texto acende. */
+.pin {
+  position: relative;
+}
+
+.pin[data-scrub='on'] {
+  height: calc(100svh * 4);
+}
+
+.sticky {
+  position: relative;
+}
+
+.pin[data-scrub='on'] .sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+/* Mobile: quadro de 390 × 844. */
+@media (max-width: 767px) {
+  .layer {
+    --stage-w: min(100cqw, 741px);
+    --u: calc(var(--stage-w) / 390);
+  }
+
+  .stage {
+    width: calc(var(--u) * 390);
+    height: calc(var(--u) * 844);
+  }
+
+  .grid {
+    background-size: calc((100% - var(--u) * 40) / 4) 100%;
+    background-position: calc(var(--u) * 20) 0;
+  }
+
+  .text {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 112);
+    width: calc(var(--u) * 350);
+    font-size: calc(var(--u) * 48);
+    line-height: calc(var(--u) * 48);
+  }
+
+  .rail {
+    left: calc(var(--u) * 8);
+    top: calc(var(--u) * 64);
+    height: calc(var(--u) * 716);
+  }
+
+  .hint {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 800);
+    color: var(--ps-text-body);
+  }
+
+  .hintD {
+    display: none;
+  }
+
+  .hintM {
+    display: block;
+    font-size: max(calc(var(--u) * 12), 0.875rem);
+    line-height: calc(var(--u) * 16);
+  }
+}

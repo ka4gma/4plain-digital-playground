@@ -1,0 +1,25 @@
+/* Camada revelada: só existe quando o JavaScript confirma lente ativa (html.lens-on). Sem JS, a página é o estado plano. */
+[data-lens-layer='revealed'] {
+  display: none;
+}
+
+.lens-on [data-lens-layer='revealed'] {
+  display: block;
+}
+
+/*
+ * Ajustes de código sobre os modos gerados do Figma (não vêm de figma/tokens.figma.json):
+ * a lente aberta mostra textura no lugar das linhas de grade (hairline transparente na camada revelada) e define as cores do fundo
+ * da camada (lens.module.css). As cenas invertidas (Connection, Bio) redefinem --ps-texture / --ps-glow / --ps-vignette.
+ */
+[data-lens-layer='revealed'] {
+  --ps-hairline: transparent;
+  --ps-texture: rgba(18, 20, 4, 0.32);
+  --ps-glow: rgba(255, 255, 255, 0.22);
+  --ps-vignette: rgba(105, 109, 24, 0.45);
+}
+
+/* A faixa do cabeçalho da navegação é transparente no plano: a textura da página passa por baixo (na lente continua lime). */
+[data-lens-layer='plain'] {
+  --ps-header-bg: transparent;
+}

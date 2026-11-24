@@ -1,0 +1,107 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Experimento 02: três direções para o campo de ondas (isolado)</title>
+<style>
+  html, body { margin: 0; background: #050505; color: #b8b8b8; font: 12px/1.4 system-ui; }
+  .row { display: flex; gap: 8px; padding: 8px; }
+  body.full .row { display: block; padding: 0; }
+  .panel { position: relative; width: 640px; height: 400px; overflow: hidden; background: #050505; outline: 1px solid #2a2a2a; flex: none; }
+  body.full .panel { width: 100vw; height: 100vh; outline: none; }
+  .lbl { position: absolute; left: 8px; top: 6px; z-index: 5; color: #8a8a8a; font-size: 11px; pointer-events: none; text-shadow: 0 0 4px #050505; }
+  body.nolabel .lbl { display: none; }
+  canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+</style>
+<div class="row" id="row"></div>
+<script type="module">
+import { createWaveField2, presets, svgFallback } from './wave-field2.js';
+
+const q = new URLSearchParams(location.search);
+const only = q.get('only');
+const passes = Number(q.get('p') || 1);
+const rdv = (k) => Number(q.get(k));
+if (q.has('full')) document.body.classList.add('full');
+if (q.has('nolabel')) document.body.classList.add('nolabel');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const row = document.getElementById('row');
+const fields = [];
+
+for (const key of Object.keys(presets)) {
+  if (only && only !== key) continue;
+  const d = document.createElement('div');
+  d.className = 'panel';
+  d.id = key;
+  d.innerHTML = `<div class="lbl">${presets[key].name}</div>`;
+  row.appendChild(d);
+  const c = document.createElement('canvas');
+  d.appendChild(c);
+  const wf = createWaveField2(c, presets[key], { forceNoGL: q.has('nogl') });
+  if (!wf.supported) d.insertAdjacentHTML('beforeend', svgFallback());
+  fields.push({ wf, panel: d, pos: null, vel: [0, 0], last: null });
+}
+
+// cursor virtual determinístico (mesmo trajeto nos três); o mouse real assume quando se mexe
+let mouse = null;
+let mouseAt = 0;
+addEventListener('pointermove', (e) => { mouse = [e.clientX, e.clientY]; mouseAt = performance.now(); });
+const path = (t, W, H) => [W * (0.5 + 0.3 * Math.sin(t * 0.55)), H * (0.5 + 0.2 * Math.sin(t * 0.83 + 1.0))];
+
+const t0 = performance.now();
+const frames = [];
+let lastNow = t0;
+let drawn = 0;
+function frame(now) {
+  frames.push(now - lastNow);
+  const dt = Math.max(0.001, (now - lastNow) / 1000);
+  lastNow = now;
+  const fixed = window.__t;
+  const t = fixed != null ? fixed : reduce ? 4.0 : (now - t0) / 1000;
+  for (const f of fields) {
+    const { wf, panel } = f;
+    if (!wf.state.visible) continue;
+    const W = panel.clientWidth;
+    const H = panel.clientHeight;
+    let p;
+    let vel;
+    if (fixed != null || reduce || !(mouse && now - mouseAt < 4000)) {
+      const a = path(t, W, H);
+      const b = path(t + 0.02, W, H);
+      p = a;
+      vel = [(b[0] - a[0]) / 0.02, (b[1] - a[1]) / 0.02];
+      if (reduce) vel = [0, 0];
+    } else {
+      const r = panel.getBoundingClientRect();
+      const target = [mouse[0] - r.left, mouse[1] - r.top];
+      p = f.pos ? [f.pos[0] + (target[0] - f.pos[0]) * Math.min(1, dt * 14), f.pos[1] + (target[1] - f.pos[1]) * Math.min(1, dt * 14)] : target;
+      const v = f.pos ? [(p[0] - f.pos[0]) / dt, (p[1] - f.pos[1]) / dt] : [0, 0];
+      f.vel = [f.vel[0] + (v[0] - f.vel[0]) * 0.2, f.vel[1] + (v[1] - f.vel[1]) * 0.2];
+      vel = f.vel;
+    }
+    f.pos = p;
+    wf.state.lens = p;
+    wf.state.vel = vel;
+    wf.state.lensR = q.has('nolens') ? 0 : Math.max(60, Math.min(170, W * 0.115));
+    const still = reduce || fixed != null;
+    const key = still ? `${t}|${p}|${W}x${H}` : null;
+    if (still && key === f.key) continue;
+    f.key = key;
+    let ok = false;
+    for (let k = 0, n = window.__passes ?? passes; k < n; k += 1) ok = wf.render(t);
+    if (ok) drawn += 1;
+  }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+
+window.__stats = () => {
+  const f = frames.slice(3).sort((a, b) => a - b);
+  const avg = f.reduce((s, v) => s + v, 0) / f.length;
+  if (!f.length) return { n: 0 };
+  return { n: f.length, fps: Math.round(1000 / avg), avg: +avg.toFixed(1), p95: +f[Math.floor(f.length * 0.95)].toFixed(1), max: +f[f.length - 1].toFixed(1), drawn, canvases: fields.length, supported: fields.every((x) => x.wf.supported || q.has('nogl')) };
+};
+window.__freeze = () => { window.__t = 1; };
+window.__reset = () => { frames.length = 0; drawn = 0; };
+window.__setT = (t) => { window.__t = t; };
+window.__setPasses = (n) => { window.__passes = n; };
+window.__gpu = (n = 60) => { const out = []; const f = fields[0]; f.wf.state.lensR = f.wf.state.lensR || 120; for (let i = 0; i < n; i += 1) { const t0 = performance.now(); f.wf.render(i * 0.05); f.wf.finish(); out.push(performance.now() - t0); } out.sort((a, b) => a - b); const avg = out.reduce((s, v) => s + v, 0) / out.length; return { avg: +avg.toFixed(2), p95: +out[Math.floor(n * 0.95)].toFixed(2), min: +out[0].toFixed(2) }; };
+window.__ready = true;
+</script>

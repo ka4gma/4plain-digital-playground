@@ -1,0 +1,309 @@
+<!doctype html>
+<html lang="pt-BR">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PLAIN SIGHT · experimento de meio-tom (halftone) na fonte</title>
+<style>
+  @font-face { font-family: 'Anton'; src: url('/demo-fonts/anton-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'Poppins'; src: url('/demo-fonts/poppins-latin-400-normal.woff2') format('woff2'); font-weight: 400; }
+  @font-face { font-family: 'Poppins'; src: url('/demo-fonts/poppins-latin-500-normal.woff2') format('woff2'); font-weight: 500; }
+  @font-face { font-family: 'Poppins'; src: url('/demo-fonts/poppins-latin-600-normal.woff2') format('woff2'); font-weight: 600; }
+
+  :root { color-scheme: dark; --ink: #050505; --olive: #121404; --lime: #cbd32f; --lime8: #696d18; }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; height: 100%; background: #0b0b0b; color: #b8b8b8; font: 13px/1.4 Poppins, system-ui, sans-serif; overflow: hidden; }
+
+  #bar { position: fixed; inset: 0 0 auto 0; z-index: 50; display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; padding: 8px 14px; background: #101010; border-bottom: 1px solid #222; }
+  #bar .g { display: flex; align-items: center; gap: 4px; }
+  #bar .g > b { font-weight: 500; color: #8a8a8a; font-size: 11px; letter-spacing: .06em; text-transform: uppercase; margin-right: 4px; }
+  #bar button { font: inherit; color: #b8b8b8; background: #181818; border: 1px solid #2a2a2a; border-radius: 4px; padding: 4px 9px; cursor: pointer; }
+  #bar button[aria-pressed='true'] { color: #050505; background: var(--lime); border-color: var(--lime); }
+  #bar button:focus-visible, #bar input:focus-visible { outline: 2px solid var(--lime); outline-offset: 2px; }
+  #bar label { display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  #hud { margin-left: auto; color: #8a8a8a; font-variant-numeric: tabular-nums; }
+  #note { position: fixed; left: 14px; bottom: 8px; z-index: 50; color: #666; font-size: 11px; max-width: 80vw; pointer-events: none; }
+  #stage { position: fixed; inset: 58px 0 0 0; display: flex; justify-content: center; align-items: flex-start; padding: 22px 14px 28px; }
+  .box { position: relative; overflow: hidden; outline: 1px solid #262626; }
+  .scaled { position: absolute; left: 0; top: 0; transform-origin: 0 0; }
+  .overlay { position: absolute; inset: 0; z-index: 20; touch-action: none; }
+
+  /* réplica do Hero (medidas de hero.module.css; --u = 1 px de design) */
+  .hero { position: relative; overflow: hidden; background: var(--ink); font-family: Poppins, system-ui, sans-serif; --u: calc(var(--w) / 1440); }
+  .hero.m { --u: calc(var(--w) / 390); }
+  .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; pointer-events: none; z-index: 4; }
+  .hero .rules i { position: absolute; left: 0; right: 0; height: 1px; background: #1a1a1a; }
+  .hero .rules i:nth-child(1) { top: calc(var(--u) * 96); }
+  .hero .rules i:nth-child(2) { bottom: calc(var(--u) * 96); }
+  .hero.m .rules i:nth-child(1) { top: calc(var(--u) * 64); }
+  .hero.m .rules i:nth-child(2) { bottom: calc(var(--u) * 72); }
+  .hero .grid { position: absolute; inset: 0; pointer-events: none; background-image: linear-gradient(90deg, #1a1a1a 1px, transparent 1px); background-size: calc((100% - var(--u) * 128) / 6) 100%; background-position: calc(var(--u) * 64) 0; background-repeat: repeat-x; }
+  .hero.m .grid { background-size: calc((100% - var(--u) * 40) / 4) 100%; background-position: calc(var(--u) * 20) 0; }
+  .hero .hd { position: absolute; inset: 0 0 auto 0; height: calc(var(--u) * 96); padding-inline: calc(var(--u) * 64); display: flex; align-items: center; justify-content: space-between; background-color: var(--ink); background-image: linear-gradient(90deg, #1a1a1a 1px, transparent 1px); background-size: calc((100% - var(--u) * 128) / 6) 100%; background-position: calc(var(--u) * 64) 0; background-repeat: repeat-x; }
+  .hero.m .hd { height: calc(var(--u) * 64); padding-inline: calc(var(--u) * 20); background-size: calc((100% - var(--u) * 40) / 4) 100%; background-position: calc(var(--u) * 20) 0; }
+  .hero .logo { width: calc(var(--u) * 60); display: block; fill: #f5f5f5; opacity: .5; }
+  .hero.m .logo { width: calc(var(--u) * 44); }
+  .hero .nav { display: flex; gap: max(calc(var(--u) * 40), 20px); }
+  .hero.m .nav { display: none; }
+  .hero .menu { display: none; font-weight: 500; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--lime); align-items: center; gap: 10px; }
+  .hero.m .menu { display: inline-flex; }
+  .hero .menu s { display: block; width: calc(var(--u) * 18); height: calc(var(--u) * 10); border-block: calc(var(--u) * 2) solid currentColor; }
+  .hero .nav span { font-weight: 500; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--lime); }
+  .hero .copy { position: absolute; left: calc(var(--u) * 64); top: calc(var(--u) * 148); width: max(calc(var(--u) * 470), 18rem); }
+  .hero .tag { margin: 0; font-size: max(calc(var(--u) * 22), 16px); line-height: 1.4545; color: #8a8a8a; }
+  .hero .tag b { font-weight: 600; color: var(--lime); }
+  .hero .sig { margin: calc(var(--u) * 50) 0 0; font-size: max(calc(var(--u) * 13), 12px); line-height: 1.54; color: #8a8a8a; }
+  .hero.m .copy { top: auto; bottom: calc(var(--u) * 132); left: calc(var(--u) * 20); width: calc(var(--u) * 350); }
+  .hero.m .tag { font-size: calc(var(--u) * 16); line-height: 1.625; }
+  .hero.m .sig { margin-top: calc(var(--u) * 48); font-size: calc(var(--u) * 12); line-height: 1.33; letter-spacing: .08em; text-transform: uppercase; }
+  .hero .word { position: absolute; margin: 0; left: calc(var(--u) * 64); bottom: calc(var(--u) * 116); font-family: Anton, 'Arial Narrow', sans-serif; font-weight: 400; font-size: calc((var(--w) - var(--u) * 128) / 2.575); line-height: .82; white-space: nowrap; color: var(--ink); -webkit-text-stroke: 1.5px #666; z-index: 2; }
+  .hero .word i { display: inline-block; width: 0; height: 0; }
+  .hero.m .word { left: calc(var(--u) * 20); bottom: auto; top: calc(var(--u) * 84); font-size: calc((var(--w) - var(--u) * 40) / 2.575); }
+  .hero .cue { position: absolute; right: calc(var(--u) * 64); bottom: calc(var(--u) * 40); display: flex; align-items: center; gap: calc(var(--u) * 12); margin: 0; font-weight: 500; font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: #8a8a8a; }
+  .hero.m .cue { right: auto; left: calc(var(--u) * 20); bottom: calc(var(--u) * 30); font-size: calc(var(--u) * 12); }
+  .hero .cue svg { width: calc(var(--u) * 16); height: calc(var(--u) * 16); fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: square; }
+</style>
+
+<div id="bar" role="toolbar" aria-label="Controles do experimento">
+  <div class="g" id="g-w"><b>Largura</b><button data-w="1440" aria-pressed="true">1440</button><button data-w="390" aria-pressed="false">390</button></div>
+  <div class="g" id="g-s"><b>Ponto</b><button data-s="circle" aria-pressed="true">Círculo</button><button data-s="square" aria-pressed="false">Quadrado</button><button data-s="diamond" aria-pressed="false">Losango</button><button data-s="bar" aria-pressed="false">Barra</button></div>
+  <div class="g"><b>Passo</b><input id="pitch" type="range" min="4" max="16" step="1" value="8" aria-label="Passo da malha de pontos em pixels"><span id="pitchv">8</span></div>
+  <div class="g"><b>Empurrar</b><input id="push" type="range" min="0" max="1" step="0.05" value="0.5" aria-label="Quanto os pontos são empurrados pelo cursor"><span id="pushv">0,50</span></div>
+  <label><input id="tour" type="checkbox"> percurso automático</label>
+  <label><input id="rm" type="checkbox"> reduced motion</label>
+  <span id="hud"></span>
+</div>
+<div id="stage"></div>
+<div id="note">Passe o cursor sobre o 4PLAIN: a fonte vira meio-tom (pontos) dentro da lente. Fora dela o Hero é o aprovado.</div>
+
+<script type="module">
+const $ = (s, r = document) => r.querySelector(s);
+const qs = new URLSearchParams(location.search);
+const state = { w: qs.get('w') === '390' ? 390 : 1440, shape: qs.get('s') || 'circle', pitch: Number(qs.get('p')) || 8, push: 0.5, tour: qs.has('tour'), reduce: qs.has('rm'), dbg: qs.has('dbg') };
+const H = { 1440: 900, 390: 844 };
+const LIME = '#cbd32f';
+
+const SYMBOL = 'M0,73 A13,13 0 0 1 13,60 L87,60 A13,13 0 0 1 100,73 L100,265 L346,265 L346,50 A50,50 0 0 1 396,0 L768,0 A50,50 0 0 1 818,50 L818,312 A50,50 0 0 1 768,362 L450,362 L450,525 A6,6 0 0 1 444,531 L352,531 A6,6 0 0 1 346,525 L346,362 L50,362 A50,50 0 0 1 0,312 Z M451,100 L717,100 L717,264 L451,264 Z';
+const heroHTML = `
+  <div class="grid"></div><div class="rules"><i></i><i></i></div>
+  <div class="hd"><svg class="logo" viewBox="0 0 818 531" aria-hidden="true"><path d="${SYMBOL}" fill-rule="evenodd"/></svg>
+    <div class="nav"><span>Trabalhos</span><span>Processo</span><span>Capacidades</span><span>Contato</span></div>
+    <span class="menu">Menu<s></s></span></div>
+  <div class="copy"><p class="tag">Design e comunicação para negócios que precisam ser <b>percebidos pelo seu valor</b>.</p><p class="sig">4PLAIN Studio · estúdio criativo e tecnológico</p></div>
+  <h1 class="word">4PLAIN<i></i></h1>
+  <p class="cue">Scroll para explorar<svg viewBox="0 0 16 16" aria-hidden="true"><path d="M8 2v11M3 8.5l5 5 5-5"/></svg></p>`;
+
+const sm = (a, b, x) => { const t = Math.min(1, Math.max(0, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
+const prefersReduced = matchMedia('(prefers-reduced-motion: reduce)').matches;
+if (prefersReduced) state.reduce = true;
+
+let ctxState = null; // palco atual
+
+function mount() {
+  const stage = $('#stage');
+  stage.innerHTML = '';
+  const W = state.w;
+  const Hh = H[W];
+  const s = Math.min((innerWidth - 28) / W, (innerHeight - 58 - 50) / Hh, 1);
+  const box = document.createElement('div');
+  box.className = 'box';
+  box.style.cssText = `width:${W * s}px;height:${Hh * s}px`;
+  const scaled = document.createElement('div');
+  scaled.className = 'scaled';
+  scaled.style.cssText = `width:${W}px;height:${Hh}px;transform:scale(${s})`;
+  const hero = document.createElement('div');
+  hero.className = `hero${W === 390 ? ' m' : ''}`;
+  hero.style.cssText = `width:${W}px;height:${Hh}px;--w:${W}px`;
+  hero.innerHTML = heroHTML;
+  const canvas = document.createElement('canvas');
+  canvas.setAttribute('aria-hidden', 'true');
+  hero.appendChild(canvas);
+  scaled.appendChild(hero);
+  const ov = document.createElement('div');
+  ov.className = 'overlay';
+  box.append(scaled, ov);
+  stage.appendChild(box);
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  canvas.width = Math.round(W * s * dpr);
+  canvas.height = Math.round(Hh * s * dpr);
+  const g2 = canvas.getContext('2d');
+  const word = $('.word', hero);
+  const mk = $('.word i', hero);
+
+  const c = { W, Hh, s, dpr, hero, canvas, g2, word, mk, box, ov, mask: null, lat: null, bbox: null, baseR: W === 390 ? 112 : 176 };
+  ctxState = c;
+  document.fonts.load('400 100px Anton').then(() => document.fonts.ready).then(() => { buildMask(c); buildLattice(c); });
+
+  // ponteiro
+  c.ptr = { x: 0, y: 0, inside: false, used: false };
+  ov.addEventListener('pointermove', (e) => { const r = box.getBoundingClientRect(); c.ptr.x = (e.clientX - r.left) / s; c.ptr.y = (e.clientY - r.top) / s; c.ptr.inside = true; c.ptr.used = true; });
+  ov.addEventListener('pointerdown', (e) => { const r = box.getBoundingClientRect(); c.ptr.x = (e.clientX - r.left) / s; c.ptr.y = (e.clientY - r.top) / s; c.ptr.inside = true; c.ptr.used = true; ov.setPointerCapture?.(e.pointerId); });
+  ov.addEventListener('pointerleave', () => { c.ptr.inside = false; });
+  ov.addEventListener('pointerup', (e) => { if (e.pointerType !== 'mouse') c.ptr.inside = false; });
+  c.lens = { x: W * 0.5, y: Hh * 0.7, act: 0, vx: 0, vy: 0 };
+  c.lastMask = '';
+}
+
+/* cobertura da fonte: a mesma Anton, mesma posição do <h1> (linha de base lida de um inline-block vazio) */
+function buildMask(c) {
+  const { W, Hh, word, mk } = c;
+  const fs = parseFloat(getComputedStyle(word).fontSize);
+  const cv = document.createElement('canvas');
+  cv.width = W; cv.height = Hh;
+  const g = cv.getContext('2d', { willReadFrequently: true });
+  g.fillStyle = '#fff';
+  g.font = `400 ${fs}px Anton`;
+  g.textBaseline = 'alphabetic';
+  const base = word.offsetTop + mk.offsetTop + mk.offsetHeight;
+  g.fillText('4PLAIN', word.offsetLeft, base);
+  const a = g.getImageData(0, 0, W, Hh).data;
+  const alpha = new Uint8Array(W * Hh);
+  let x0 = W, y0 = Hh, x1 = 0, y1 = 0;
+  for (let y = 0; y < Hh; y += 1) for (let x = 0; x < W; x += 1) { const v = a[(y * W + x) * 4 + 3]; alpha[y * W + x] = v; if (v > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; } }
+  c.mask = { alpha, W, Hh };
+  c.bbox = [x0, y0, x1, y1];
+  c.wordBox = { l: word.offsetLeft, t: y0, w: x1 - x0, h: y1 - y0 };
+  if (state.dbg) { c.dbgImg = cv; }
+}
+
+/* malha de pontos a 45° (clássico do meio-tom), cobertura média por célula (3×3 amostras) */
+function buildLattice(c) {
+  if (!c.mask) return;
+  const g = state.pitch * (c.W === 390 ? 0.62 : 1);
+  const { alpha, W, Hh } = c.mask;
+  const [x0, y0, x1, y1] = c.bbox;
+  const cx = (x0 + x1) / 2;
+  const cy = (y0 + y1) / 2;
+  const n = Math.ceil(Math.hypot(x1 - x0, y1 - y0) / g / 0.7071 / 2) + 2;
+  const px = [], py = [], cv = [], nz = [];
+  const off = [-g / 3, 0, g / 3];
+  for (let u = -n; u <= n; u += 1) for (let v = -n; v <= n; v += 1) {
+    const x = cx + (u - v) * g * 0.7071;
+    const y = cy + (u + v) * g * 0.7071;
+    if (x < x0 - g || x > x1 + g || y < y0 - g || y > y1 + g) continue;
+    let sum = 0;
+    for (const oy of off) for (const ox of off) {
+      const sx = Math.round(x + ox), sy = Math.round(y + oy);
+      if (sx >= 0 && sx < W && sy >= 0 && sy < Hh) sum += alpha[sy * W + sx];
+    }
+    const cov = sum / (9 * 255);
+    if (cov < 0.03) continue;
+    px.push(x); py.push(y); cv.push(cov); nz.push(Math.random());
+  }
+  c.lat = { n: px.length, px: Float32Array.from(px), py: Float32Array.from(py), cov: Float32Array.from(cv), nz: Float32Array.from(nz), g };
+}
+
+const WORD_TOUR = [[0.08, 0.5], [0.2, 0.3], [0.34, 0.62], [0.5, 0.38], [0.62, 0.72], [0.74, 0.45], [0.86, 0.62], [0.95, 0.4], [0.5, 0.1]];
+function tourAt(c, t) {
+  const DW = 1.1, TR = 1.6, seg = DW + TR;
+  const i = Math.floor(t / seg) % WORD_TOUR.length;
+  const k = t % seg;
+  const a = WORD_TOUR[i], b = WORD_TOUR[(i + 1) % WORD_TOUR.length];
+  const f = k < DW ? 0 : sm(0, 1, (k - DW) / TR);
+  const u = a[0] + (b[0] - a[0]) * f, v = a[1] + (b[1] - a[1]) * f;
+  const wb = c.wordBox;
+  return [wb.l + u * wb.w, wb.t + v * wb.h];
+}
+
+let last = performance.now();
+let acc = 0, frames = 0, msAcc = 0, hudT = 0, dotsDrawn = 0;
+function frame(now) {
+  requestAnimationFrame(frame);
+  const c = ctxState;
+  if (!c) return;
+  const t0 = performance.now();
+  const dt = Math.min(0.05, (now - last) / 1000);
+  last = now;
+  const t = now / 1000;
+  const { lens, ptr, g2, canvas, s, dpr } = c;
+
+  // alvo da lente: cursor se houver; senão percurso (se ligado)
+  let tx = lens.x, ty = lens.y, want = 0;
+  if (ptr.inside) { tx = ptr.x; ty = ptr.y; want = 1; }
+  else if (state.tour && !state.reduce && c.wordBox) { [tx, ty] = tourAt(c, t); want = 1; }
+  const k = state.reduce ? 1 : 1 - Math.exp(-dt * 16);
+  const px0 = lens.x, py0 = lens.y;
+  if (lens.act < 0.02 && want) { lens.x = tx; lens.y = ty; } else { lens.x += (tx - lens.x) * k; lens.y += (ty - lens.y) * k; }
+  lens.vx += ((lens.x - px0) / Math.max(dt, 1e-3) - lens.vx) * 0.25;
+  lens.vy += ((lens.y - py0) / Math.max(dt, 1e-3) - lens.vy) * 0.25;
+  const ka = state.reduce ? 1 : 1 - Math.exp(-dt * (want ? 9 : 6));
+  lens.act += (want - lens.act) * ka;
+  if (Math.abs(want - lens.act) < 0.003) lens.act = want;
+
+  g2.setTransform(s * dpr, 0, 0, s * dpr, 0, 0);
+  g2.clearRect(0, 0, c.W, c.Hh);
+  if (state.dbg && c.dbgImg) { g2.globalAlpha = 0.35; g2.drawImage(c.dbgImg, 0, 0); g2.globalAlpha = 1; }
+
+  const act = lens.act;
+  if (act < 0.004 || !c.lat) { setMask(c, ''); }
+  else {
+    const R = c.baseR * (0.35 + 0.65 * sm(0, 1, act)) * (act < 1 ? 1 : 1);
+    const R2 = R * R * 1.1;
+    const L = c.lat;
+    const g = L.g;
+    const push = state.push;
+    const swell = 0.2;
+    const rmax = 0.5 * g * 1.3;
+    g2.fillStyle = LIME;
+    const shape = state.shape;
+    if (shape === 'circle') g2.beginPath();
+    let drawn = 0;
+    const vx = state.reduce ? 0 : Math.max(-900, Math.min(900, lens.vx));
+    const vy = state.reduce ? 0 : Math.max(-900, Math.min(900, lens.vy));
+    for (let i = 0; i < L.n; i += 1) {
+      const dx = L.px[i] - lens.x;
+      const dy = L.py[i] - lens.y;
+      const d2 = dx * dx + dy * dy;
+      if (d2 > R2) continue;
+      const d = Math.sqrt(d2);
+      const f = (1 - sm(0.32 * R, R, d)) * sm(0, 0.6, act);
+      if (f <= 0.003) continue;
+      const sh = state.reduce ? 0.5 : 0.5 + 0.5 * Math.sin(L.px[i] * 0.021 - L.py[i] * 0.017 + t * 1.7 + L.nz[i] * 6.2832);
+      const r = rmax * Math.sqrt(L.cov[i]) * Math.pow(f, 0.85) * (1 - 0.14 * sh);
+      if (r < 0.25) continue;
+      // inchar + empurrar: a malha se abre em torno do cursor e é arrastada pelo movimento
+      const mag = 1 + swell * f * (0.6 + push);
+      const x = lens.x + dx * mag + vx * push * 0.05 * f;
+      const y = lens.y + dy * mag + vy * push * 0.05 * f;
+      drawn += 1;
+      if (shape === 'circle') { g2.moveTo(x + r, y); g2.arc(x, y, r, 0, 6.2832); }
+      else if (shape === 'square') { g2.fillRect(x - r * 0.9, y - r * 0.9, r * 1.8, r * 1.8); }
+      else if (shape === 'diamond') { g2.beginPath(); const q = r * 1.25; g2.moveTo(x, y - q); g2.lineTo(x + q, y); g2.lineTo(x, y + q); g2.lineTo(x - q, y); g2.closePath(); g2.fill(); }
+      else { const hh = Math.max(0.5, r * 1.15); g2.fillRect(x - g * 0.46, y - hh, g * 0.92, hh * 2); }
+    }
+    if (shape === 'circle') g2.fill();
+    dotsDrawn = drawn;
+    // a fonte do DOM some dentro da lente e volta na borda (mesmo raio dos pontos)
+    setMask(c, `radial-gradient(circle at ${(lens.x - c.word.offsetLeft).toFixed(1)}px ${(lens.y - c.word.offsetTop).toFixed(1)}px, transparent ${(R * 0.5).toFixed(1)}px, #000 ${(R * 0.98).toFixed(1)}px)`);
+  }
+
+  msAcc += performance.now() - t0; frames += 1; acc += dt;
+  if (acc > 0.5) {
+    $('#hud').textContent = `${Math.round(frames / acc)} fps · ${(msAcc / frames).toFixed(2)} ms/quadro (JS) · ${dotsDrawn} pontos`;
+    frames = 0; acc = 0; msAcc = 0;
+  }
+}
+function setMask(c, v) {
+  if (c.lastMask === v) return;
+  c.lastMask = v;
+  c.word.style.webkitMaskImage = v || 'none';
+  c.word.style.maskImage = v || 'none';
+}
+
+/* controles */
+function setGroup(sel, attr, val) { for (const b of document.querySelectorAll(`${sel} button`)) b.setAttribute('aria-pressed', String(b.dataset[attr] === String(val))); }
+$('#g-w').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.w = Number(b.dataset.w); setGroup('#g-w', 'w', state.w); mount(); });
+$('#g-s').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; state.shape = b.dataset.s; setGroup('#g-s', 's', state.shape); });
+$('#pitch').addEventListener('input', (e) => { state.pitch = Number(e.target.value); $('#pitchv').textContent = state.pitch; if (ctxState) buildLattice(ctxState); });
+$('#push').addEventListener('input', (e) => { state.push = Number(e.target.value); $('#pushv').textContent = state.push.toFixed(2).replace('.', ','); });
+$('#tour').addEventListener('change', (e) => { state.tour = e.target.checked; });
+$('#rm').addEventListener('change', (e) => { state.reduce = e.target.checked; });
+$('#pitch').value = state.pitch; $('#pitchv').textContent = state.pitch;
+$('#tour').checked = state.tour; $('#rm').checked = state.reduce;
+setGroup('#g-w', 'w', state.w); setGroup('#g-s', 's', state.shape);
+addEventListener('resize', () => mount());
+
+mount();
+requestAnimationFrame(frame);
+window.__ht = { state, get c() { return ctxState; }, ready: () => !!(ctxState && ctxState.lat) };
+</script>

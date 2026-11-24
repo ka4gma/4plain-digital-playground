@@ -1,0 +1,66 @@
+<!doctype html><meta charset="utf-8"><title>lens bench</title>
+<style>
+html,body{margin:0;background:#050505;overflow:hidden}
+#stage{position:relative;width:1280px;height:800px;overflow:hidden;background:#050505}
+.layer{position:absolute;inset:0;width:1280px;height:800px}
+.plain{color:#666}
+.reveal{background:#cbd32f;color:#121404}
+.word{position:absolute;left:30px;top:300px;font:900 420px/1 Arial Black,Impact,sans-serif;letter-spacing:-10px}
+.plain .word{color:transparent;-webkit-text-stroke:2px #666}
+.blk{position:absolute;width:150px;height:60px;box-shadow:0 8px 24px rgba(0,0,0,.35);border-radius:6px}
+.plain .blk{background:#1a1a1a}.reveal .blk{background:#121404}
+.txt{position:absolute;font:16px/24px Arial;width:300px}
+img.ph{position:absolute;left:820px;top:80px;width:360px;height:450px;object-fit:cover}
+.plain img.ph{filter:grayscale(1) contrast(.8);opacity:.7}
+#lensbox{position:absolute;left:0;top:0;overflow:hidden;border-radius:50%;will-change:transform}
+#lensinner{position:absolute;left:0;top:0;width:1280px;height:800px;will-change:transform}
+canvas{position:absolute;inset:0}
+</style>
+<div id="stage"><div class="layer plain" id="plain"></div><div class="layer reveal" id="reveal"></div><canvas id="cv" width="1280" height="800" style="display:none"></canvas>
+<div id="lensbox" style="display:none"><div id="lensinner"><div class="layer reveal" id="reveal2"></div></div></div>
+<svg width="0" height="0" style="position:absolute"><defs><clipPath id="cp" clipPathUnits="userSpaceOnUse"><circle id="cpc" cx="0" cy="0" r="1"/></clipPath></defs></svg></div>
+<script>
+const img=new Image();img.src='p.jpg';
+function fill(el){let h='<img class="ph" src="p.jpg"><div class="word">4PLAIN</div>';
+ for(let i=0;i<60;i++){h+=`<div class="blk" style="left:${(i*97)%1100}px;top:${(i*53)%740}px"></div>`;}
+ for(let i=0;i<20;i++){h+=`<div class="txt" style="left:${(i*131)%980}px;top:${(i*71)%760}px">Design e comunicação para negócios que precisam ser percebidos pelo seu valor.</div>`;}
+ el.innerHTML=h;}
+fill(plain);fill(reveal);fill(reveal2);
+const stage=document.getElementById('stage');
+const W=1280,H=800;
+const pos=(t,k)=>({x:W/2+Math.sin(t/900+k*1.7)*W*0.35,y:H/2+Math.cos(t/1300+k*2.1)*H*0.3});
+// offscreen bitmap of reveal content for canvas technique
+function makeBitmap(){const c=document.createElement('canvas');c.width=W;c.height=H;const x=c.getContext('2d');x.fillStyle='#cbd32f';x.fillRect(0,0,W,H);
+ x.fillStyle='#121404';x.font='900 420px Arial Black,Impact,sans-serif';x.fillText('4PLAIN',30,650);
+ for(let i=0;i<60;i++){x.fillRect((i*97)%1100,(i*53)%740,150,60);} x.font='16px Arial';for(let i=0;i<20;i++){x.fillText('Design e comunicação para negócios que precisam ser percebidos pelo seu valor.',(i*131)%980,((i*71)%760)+18);}
+ x.drawImage(img,820,80,360,450);return c;}
+let bmp=null;
+const raf=()=>new Promise(r=>requestAnimationFrame(r));
+async function run(tech,d,n,dur=2500){
+ const lenses=[];const r=d/2;
+ reveal.style.display='none';cv.style.display='none';lensbox.style.display='none';
+ reveal.style.clipPath='';reveal.style.webkitMaskImage='';reveal.style.willChange='';
+ let boxes=[];
+ if(tech==='canvas'){bmp=bmp||makeBitmap();cv.style.display='block';var ctx=cv.getContext('2d');}
+ else if(tech==='transform-clip'){
+   const host=lensbox.parentNode;for(let k=0;k<n;k++){const b=lensbox.cloneNode(true);b.removeAttribute('id');b.style.display='block';b.style.width=b.style.height=d+'px';b.querySelector('#lensinner')?.removeAttribute('id');host.appendChild(b);boxes.push(b);} }
+ else{reveal.style.display='block'; if(tech==='clip-path+will-change')reveal.style.willChange='clip-path';}
+ const dts=[];let last=await raf();const t0=last;const js=[];
+ while(true){const now=await raf();dts.push(now-last);last=now;const t=now-t0;if(t>dur)break;
+  const a=performance.now();
+  if(tech==='clip-path'||tech==='clip-path+will-change'){let s='';for(let k=0;k<n;k++){const p=pos(t,k);s+=(k?',':'')}; // clip-path supports only one shape; union via path()
+     if(n===1){const p=pos(t,0);reveal.style.clipPath=`circle(${r}px at ${p.x}px ${p.y}px)`;}
+     else{let path='';for(let k=0;k<n;k++){const p=pos(t,k);path+=`M ${p.x-r} ${p.y} a ${r} ${r} 0 1 0 ${2*r} 0 a ${r} ${r} 0 1 0 ${-2*r} 0 `;}reveal.style.clipPath=`path('${path}')`;}}
+  else if(tech==='mask'){let m=[];for(let k=0;k<n;k++){const p=pos(t,k);m.push(`radial-gradient(circle ${r}px at ${p.x}px ${p.y}px,#000 99%,transparent 100%)`);}reveal.style.webkitMaskImage=m.join(',');reveal.style.webkitMaskComposite='source-over';}
+  else if(tech==='svg-clip'){reveal.style.clipPath='url(#cp)';const c=document.getElementById('cp');while(c.firstChild)c.removeChild(c.firstChild);for(let k=0;k<n;k++){const p=pos(t,k);const e=document.createElementNS('http://www.w3.org/2000/svg','circle');e.setAttribute('cx',p.x);e.setAttribute('cy',p.y);e.setAttribute('r',r);c.appendChild(e);}}
+  else if(tech==='canvas'){ctx.clearRect(0,0,W,H);for(let k=0;k<n;k++){const p=pos(t,k);ctx.save();ctx.beginPath();ctx.arc(p.x,p.y,r,0,6.2832);ctx.clip();ctx.drawImage(bmp,0,0);ctx.restore();}}
+  else if(tech==='transform-clip'){boxes.forEach((b,k)=>{const p=pos(t,k);b.style.transform=`translate3d(${p.x-r}px,${p.y-r}px,0)`;const inn=b.firstElementChild;inn.style.transform=`translate3d(${-(p.x-r)}px,${-(p.y-r)}px,0)`;});}
+  js.push(performance.now()-a);}
+ boxes.forEach(b=>b.remove());reveal.style.clipPath='';reveal.style.webkitMaskImage='';
+ dts.shift();const s=[...dts].sort((a,b)=>a-b);const mean=dts.reduce((a,b)=>a+b,0)/dts.length;
+ return {tech,d,n,frames:dts.length,mean:+mean.toFixed(2),p95:+s[Math.floor(s.length*.95)].toFixed(1),max:+s[s.length-1].toFixed(1),over20:dts.filter(x=>x>20).length,jsMs:+(js.reduce((a,b)=>a+b,0)/js.length).toFixed(3)};}
+window.runAll=async()=>{await new Promise(r=>img.complete?r():img.onload=r);const out=[];
+ const techs=['clip-path','clip-path+will-change','mask','svg-clip','canvas','transform-clip'];
+ for(const [d,n] of [[320,1],[800,1],[1800,1],[640,4]])for(const t of techs){out.push(await run(t,d,n));}
+ return out;};
+</script>

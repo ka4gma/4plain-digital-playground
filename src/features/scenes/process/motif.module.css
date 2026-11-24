@@ -1,0 +1,91 @@
+/* Motivo de fidelidade: caixa quadrada (640 desktop, 320 mobile) definida pelo layout. Cores fixas (independem do modo). */
+.motif {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  container-type: inline-size;
+}
+
+.motif[data-panel] {
+  background: var(--neutral-950);
+}
+
+.motif i {
+  position: absolute;
+  display: block;
+  font-style: normal;
+}
+
+/* nível 1: pontos e achados */
+.dot {
+  background: var(--neutral-500);
+  border-radius: 50%;
+}
+.found {
+  border: 1px solid var(--lime-500);
+  border-radius: 50%;
+}
+.ring {
+  border: 1.5px solid var(--lime-500);
+  border-radius: 50%;
+}
+
+/* nível 2: contornos e amostras */
+.outline {
+  border: 1px solid var(--neutral-600);
+}
+.swatch {
+  border: 0;
+}
+.swLime {
+  background: var(--lime-500);
+}
+.swWhite {
+  background: var(--neutral-100);
+}
+.swGray {
+  background: var(--neutral-600);
+}
+
+/* níveis 3 e 4: blocos cheios */
+.fLogo {
+  background: none;
+}
+.mark {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--neutral-500);
+}
+.fNav {
+  background: var(--neutral-600);
+}
+.fHead {
+  background: var(--neutral-300);
+}
+.fHeadHi {
+  background: var(--neutral-100);
+}
+.fText {
+  background: var(--neutral-600);
+}
+.fCta {
+  background: var(--lime-500);
+}
+.fCard {
+  background: var(--neutral-900);
+}
+.fMark {
+  background: var(--lime-500);
+}
+.fImg {
+  background: var(--neutral-800);
+  overflow: hidden;
+}
+.sil {
+  position: absolute;
+  inset: 8% 6% 0;
+  width: 88%;
+  height: 92%;
+  fill: var(--neutral-500);
+}

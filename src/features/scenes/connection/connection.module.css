@@ -1,0 +1,315 @@
+/*
+ * M7 Connection (Figma 217:128 / mobile 219:313, transição G4 228:1131). Quadro 1440 × 900 e 390 × 844.
+ * Página lime com a onda no topo. O fundo (`.limeBg`) sobe por translateY (scrub); por baixo dele o fundo da seção é preto.
+ * Lente invertida: plano = lime com texto olive; revelado = olive com texto claro.
+ */
+.section {
+  --stage-w: min(100vw, 1440px);
+  --u: min(calc(var(--stage-w) / 1440), calc(100svh / 900));
+  position: relative;
+  background: var(--neutral-950);
+  overflow: clip;
+  min-height: 100svh;
+}
+
+.limeBg {
+  position: absolute;
+  inset: 0;
+  background: var(--lime-500);
+  will-change: transform;
+}
+
+.wave {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 100%;
+  height: calc(var(--u) * 208);
+  overflow: visible;
+}
+
+.waveBase {
+  fill: var(--lime-800);
+  stroke: none;
+}
+
+.wavePrev {
+  fill: var(--neutral-950);
+  stroke: none;
+}
+
+.scope {
+  position: relative;
+  z-index: 1;
+  min-height: 100svh;
+}
+
+/* tokens: a página é lime no plano e olive na lente */
+:global([data-reveal-scope='connection']) {
+  --ps-lens-ring: var(--olive-950);
+  --ps-focus-ring: var(--olive-950);
+}
+:global([data-reveal-scope='connection'] [data-lens-layer='plain']) {
+  --ps-surface: var(--lime-500);
+  --ps-hairline: var(--lime-800);
+  --ps-text-display: var(--olive-950);
+  --ps-text-body: var(--olive-950);
+  --ps-text-strong: var(--olive-950);
+  --ps-perceived: var(--olive-950);
+}
+:global([data-reveal-scope='connection'] [data-lens-layer='revealed']) {
+  --ps-surface: var(--olive-950);
+  --ps-hairline: var(--lime-800);
+  --ps-text-display: var(--neutral-150);
+  --ps-text-body: var(--neutral-150);
+  --ps-text-strong: var(--neutral-150);
+  --ps-texture: rgba(203, 211, 47, 0.16);
+  --ps-glow: rgba(203, 211, 47, 0.1);
+  --ps-vignette: rgba(0, 0, 0, 0.4);
+}
+
+.layer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100svh;
+}
+
+.stage {
+  position: relative;
+  flex: none;
+  width: calc(var(--u) * 1440);
+  height: calc(var(--u) * 900);
+}
+
+.headline {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 240);
+  width: calc(var(--u) * 1100);
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(var(--u) * 112);
+  line-height: calc(var(--u) * 110);
+  color: var(--ps-text-display);
+}
+
+.lead {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 500);
+  width: calc(var(--u) * 520);
+  margin: 0;
+  font-size: max(calc(var(--u) * 22), 1rem);
+  line-height: 1.45;
+  color: var(--ps-text-body);
+}
+
+.cta {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 596);
+  width: calc(var(--u) * 420);
+  min-height: max(calc(var(--u) * 80), 3.25rem);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 16);
+  padding: 0 calc(var(--u) * 24) 0 calc(var(--u) * 10);
+  border: 1px solid color-mix(in srgb, #fff 34%, transparent);
+  border-radius: 999px;
+  background: color-mix(in srgb, #fff 12%, var(--lime-500));
+  color: var(--olive-950);
+  font: inherit;
+  text-align: left;
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.badge {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: max(calc(var(--u) * 42), 2.25rem);
+  height: max(calc(var(--u) * 42), 2.25rem);
+  border-radius: 50%;
+  background: var(--olive-950);
+  color: var(--lime-500);
+}
+
+.ctaText {
+  display: grid;
+  gap: calc(var(--u) * 2);
+}
+
+.ctaTitle {
+  font-size: max(calc(var(--u) * 15.5), 0.9375rem);
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.ctaNote {
+  font-size: max(calc(var(--u) * 13), 0.875rem);
+  line-height: 1.45;
+}
+
+.noteM {
+  display: none;
+}
+
+.channels {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 704);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.channel {
+  display: contents;
+}
+
+.iconBtn {
+  display: grid;
+  place-items: center;
+  width: max(calc(var(--u) * 42), 2.75rem);
+  height: max(calc(var(--u) * 42), 2.75rem);
+  padding: 0;
+  border: 0;
+  border-radius: 10px;
+  background: var(--olive-950);
+  color: var(--lime-500);
+  cursor: pointer;
+}
+
+.icon {
+  width: max(calc(var(--u) * 19), 18px);
+  height: max(calc(var(--u) * 19), 18px);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.fill {
+  fill: currentColor;
+  stroke: none;
+}
+
+.handle {
+  margin-left: calc(var(--u) * 10);
+  font-size: max(calc(var(--u) * 18), 0.9375rem);
+  font-weight: 600;
+  color: var(--olive-950);
+}
+
+.footRule {
+  position: absolute;
+  left: calc(var(--u) * -400);
+  right: calc(var(--u) * -400);
+  top: calc(var(--u) * 804);
+  height: 1px;
+  background: var(--lime-800);
+}
+
+.foot {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 840);
+  margin: 0;
+  text-transform: none;
+  letter-spacing: 0.02em;
+  font-size: max(calc(var(--u) * 13), 0.875rem);
+  font-weight: 400;
+  color: var(--olive-950);
+}
+
+.top {
+  position: absolute;
+  right: calc(var(--u) * 64);
+  top: calc(var(--u) * 836);
+  display: inline-flex;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  min-height: var(--ps-touch-min);
+  color: var(--olive-950);
+  text-decoration: none;
+}
+
+.top .icon {
+  width: 16px;
+  height: 16px;
+}
+
+/* ---------- mobile ---------- */
+@media (max-width: 767px) {
+  .section {
+    --stage-w: min(100vw, 741px);
+    --u: calc(var(--stage-w) / 390);
+  }
+
+  .wave {
+    height: calc(var(--u) * 93);
+  }
+
+  .stage {
+    width: calc(var(--u) * 390);
+    height: calc(var(--u) * 844);
+  }
+
+  .headline {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 130);
+    width: calc(var(--u) * 350);
+    font-size: calc(var(--u) * 48);
+    line-height: calc(var(--u) * 48);
+  }
+
+  .lead {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 392);
+    width: calc(var(--u) * 350);
+    font-size: max(calc(var(--u) * 16), 0.9375rem);
+  }
+
+  .cta {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 500);
+    width: calc(var(--u) * 350);
+  }
+
+  .noteD {
+    display: none;
+  }
+
+  .noteM {
+    display: inline;
+  }
+
+  .channels {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 606);
+  }
+
+  .footRule {
+    top: calc(var(--u) * 772);
+  }
+
+  .foot {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 798);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+    font-size: var(--fs-label);
+    font-weight: 500;
+  }
+
+  .top {
+    display: none;
+  }
+}

@@ -1,0 +1,53 @@
+:root {
+  --font-display: var(--font-anton), 'Arial Narrow', Arial, sans-serif;
+  --font-body: var(--font-poppins), system-ui, sans-serif;
+
+  /* Escala aprovada no Figma (estilos PS/*). Desktop e mobile. */
+  --fs-display-xxl: calc((100vw - 2 * var(--ps-margin-d)) / 2.575);
+  --fs-display-l: clamp(3.6rem, 11vw, 9.9rem);
+  --fs-display-m: clamp(3rem, 7.8vw, 7rem);
+  --fs-heading: clamp(2rem, 3.9vw, 3.5rem);
+  --fs-body-l: 1.375rem;
+  --fs-body: 1.125rem;
+  --fs-meta: 0.875rem;
+  --fs-label: 0.75rem;
+}
+
+@media (max-width: 767px) {
+  :root {
+    --fs-display-xxl: calc((100vw - 2 * var(--ps-margin-m)) / 2.575);
+    --fs-display-l: 4.5rem;
+    --fs-display-m: 3rem;
+    --fs-heading: 2rem;
+    --fs-body-l: 1rem;
+    --fs-body: 1rem;
+  }
+}
+
+body {
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  background: var(--neutral-950);
+  color: var(--ps-text-body);
+  -webkit-font-smoothing: antialiased;
+}
+
+.label {
+  font-size: var(--fs-label);
+  font-weight: 500;
+  line-height: 1.33;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* Quebras de linha: títulos equilibrados e parágrafos sem palavra órfã na última linha (progressivo: sem suporte, quebra normal). */
+h1,
+h2,
+h3 {
+  text-wrap: balance;
+}
+
+p {
+  text-wrap: pretty;
+}

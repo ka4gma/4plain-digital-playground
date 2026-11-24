@@ -1,0 +1,717 @@
+/*
+ * M5 Process (Figma 217:176/256/335/411, mapa 240:412 / mobile 221:390/467/543/616). Quadro 1440 × 900 e 390 × 844.
+ * --u = 1 px de design (escala pela largura e pela altura). Com JS (`data-scrub='on'`): seção alta, cena presa e quadros
+ * sobrepostos que alternam por opacidade conforme `data-step`. Sem JS ou com movimento reduzido: 4 quadros empilhados.
+ */
+.scope {
+  height: 100%;
+}
+
+.layer {
+  --stage-w: min(100cqw, 1440px);
+  --u: min(calc(var(--stage-w) / 1440), calc(100svh / 900));
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  min-height: 100svh;
+}
+
+.stage {
+  position: relative;
+  flex: none;
+  width: calc(var(--u) * 1440);
+}
+
+.frames {
+  position: relative;
+}
+
+.frame {
+  --dy: 0;
+  --sub: 610;
+  position: relative;
+  width: calc(var(--u) * 1440);
+  height: calc(var(--u) * 900);
+}
+
+.frame[data-i='4'] {
+  --dy: 110;
+  --sub: 692;
+}
+
+/* ---------- pin ---------- */
+.pin {
+  position: relative;
+}
+
+.sticky {
+  position: relative;
+}
+
+.pin[data-scrub='on'] {
+  height: calc(100svh * 5);
+}
+
+.pin[data-scrub='on'] .sticky {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+}
+
+.pin[data-scrub='on'] .layer {
+  align-items: center;
+}
+
+.pin[data-scrub='on'] .stage {
+  height: calc(var(--u) * 900);
+}
+
+.pin[data-scrub='on'] .frames {
+  position: absolute;
+  inset: 0;
+}
+
+.pin[data-scrub='on'] .frame {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  height: auto;
+  opacity: 0;
+  transition: opacity 320ms var(--ps-ease-out);
+}
+
+.pin[data-scrub='on'][data-step='1'] .frame[data-i='1'],
+.pin[data-scrub='on'][data-step='2'] .frame[data-i='2'],
+.pin[data-scrub='on'][data-step='3'] .frame[data-i='3'],
+.pin[data-scrub='on'][data-step='4'] .frame[data-i='4'] {
+  opacity: 1;
+}
+
+/* Cascata do motivo (matriz H2, "Fidelidade do Process"): 600 ms ease-out, 60 ms entre elementos, na ordem de leitura. Só opacidade. */
+.pin[data-scrub='on'] .motifBox > div > i {
+  opacity: 0;
+  transition: opacity 200ms var(--ps-ease-out);
+}
+
+.pin[data-scrub='on'][data-step='1'] .frame[data-i='1'] .motifBox > div > i,
+.pin[data-scrub='on'][data-step='2'] .frame[data-i='2'] .motifBox > div > i,
+.pin[data-scrub='on'][data-step='3'] .frame[data-i='3'] .motifBox > div > i,
+.pin[data-scrub='on'][data-step='4'] .frame[data-i='4'] .motifBox > div > i {
+  opacity: 1;
+  transition: opacity 600ms var(--ps-ease-out) calc(var(--d, 0) * 60ms);
+}
+
+/* ---------- quadro ---------- */
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(90deg, var(--ps-hairline) 1px, transparent 1px);
+  background-size: calc((100% - var(--u) * 128) / 6) 100%;
+  background-position: calc(var(--u) * 64) 0;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
+
+.rule {
+  position: absolute;
+  left: calc(var(--u) * -400);
+  right: calc(var(--u) * -400);
+  height: 1px;
+  background: var(--ps-hairline);
+  pointer-events: none;
+}
+.ruleT {
+  top: calc(var(--u) * 96);
+}
+.ruleB {
+  top: calc(var(--u) * 804);
+}
+
+.eyebrow {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 140);
+  margin: 0;
+  color: var(--ps-text-strong);
+}
+
+.title {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 172);
+  width: calc(var(--u) * 660);
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(var(--u) * 112);
+  line-height: calc(var(--u) * 110);
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--ps-text-body);
+}
+
+[data-lens-layer='revealed'] .title {
+  color: var(--ps-text-display);
+  -webkit-text-stroke: 0;
+}
+
+.vM {
+  display: none;
+}
+
+.lead {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * (306 + var(--dy)));
+  width: calc(var(--u) * 540);
+  margin: 0;
+  font-size: max(calc(var(--u) * 22), 1rem);
+  line-height: 1.45;
+  color: var(--ps-text-body);
+}
+
+.recLabel {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * (456 + var(--dy)));
+  margin: 0;
+  color: var(--ps-text-body);
+}
+
+.receives {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * (480 + var(--dy)));
+  width: calc(var(--u) * 540);
+  margin: 0;
+  font-size: max(calc(var(--u) * 18), 0.9375rem);
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ps-text-strong);
+}
+
+.gate {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * (550 + var(--dy)));
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  margin: 0;
+  font-size: max(calc(var(--u) * 18), 0.9375rem);
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--ps-perceived);
+}
+
+.gateBox {
+  display: block;
+  flex: none;
+  width: max(calc(var(--u) * 12), 8px);
+  height: max(calc(var(--u) * 12), 8px);
+  background: var(--ps-perceived);
+}
+
+.subLabel {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * var(--sub));
+  margin: 0;
+  color: var(--ps-text-body);
+}
+
+.subs {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * (var(--sub) + 28));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sub {
+  display: flex;
+  align-items: baseline;
+  height: calc(var(--u) * 32);
+  white-space: nowrap;
+}
+
+.subCode {
+  flex: none;
+  width: calc(var(--u) * 40);
+  color: var(--ps-perceived);
+}
+
+.subName {
+  margin-right: calc(var(--u) * 14);
+  font-size: max(calc(var(--u) * 18), 0.9375rem);
+  font-weight: 600;
+  color: var(--ps-text-strong);
+}
+
+.subNote {
+  font-size: max(calc(var(--u) * 13), 0.875rem);
+  color: var(--ps-text-body);
+}
+
+.subsM {
+  display: none;
+}
+
+.motifBox {
+  position: absolute;
+  left: calc(var(--u) * 736);
+  top: calc(var(--u) * 148);
+  width: calc(var(--u) * 640);
+  height: calc(var(--u) * 640);
+  pointer-events: none;
+}
+
+.progress {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 836);
+  display: grid;
+  grid-template-columns: repeat(4, calc(var(--u) * 310));
+  gap: calc(var(--u) * 18);
+}
+
+.track {
+  display: block;
+}
+
+.trackBar {
+  display: block;
+  height: 4px;
+  background: var(--neutral-800);
+}
+
+[data-lens-layer='revealed'] .trackBar {
+  background: var(--lime-800);
+}
+
+.track[data-on] .trackBar {
+  background: var(--ps-perceived);
+}
+
+.trackLabel {
+  display: block;
+  margin-top: calc(var(--u) * 8);
+  color: var(--ps-text-body);
+}
+
+.track[data-cur] .trackLabel {
+  color: var(--ps-text-strong);
+}
+
+/* ================= MAPA (240:412) ================= */
+.map {
+  --stage-w: min(100cqw, 1440px);
+  --u: min(calc(100vw / 1440), calc(100svh / 900));
+  container-type: inline-size;
+  display: flex;
+  justify-content: center;
+  min-height: 100svh;
+  color: var(--neutral-500);
+}
+
+.mapStage {
+  position: relative;
+  flex: none;
+  width: calc(var(--u) * 1440);
+  height: calc(var(--u) * 900);
+}
+
+.mapGrid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(90deg, var(--neutral-900) 1px, transparent 1px);
+  background-size: calc((100% - var(--u) * 128) / 6) 100%;
+  background-position: calc(var(--u) * 64) 0;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
+
+.mapTitle {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 90);
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(var(--u) * 112);
+  line-height: calc(var(--u) * 110);
+  color: var(--neutral-300);
+}
+
+.mapLead {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 222);
+  width: calc(var(--u) * 900);
+  margin: 0;
+  font-size: max(calc(var(--u) * 18), 0.9375rem);
+  line-height: 1.55;
+  color: var(--neutral-500);
+}
+
+.mapCol {
+  position: absolute;
+  top: calc(var(--u) * 330);
+  width: calc(var(--u) * 316);
+  height: calc(var(--u) * 420);
+}
+.mapCol[data-i='1'] {
+  left: calc(var(--u) * 64);
+}
+.mapCol[data-i='2'] {
+  left: calc(var(--u) * 404);
+}
+.mapCol[data-i='3'] {
+  left: calc(var(--u) * 744);
+}
+.mapCol[data-i='4'] {
+  left: calc(var(--u) * 1084);
+}
+
+.mapTop {
+  display: block;
+  height: 2px;
+  background: var(--lime-500);
+}
+
+.mapEyebrow {
+  margin: calc(var(--u) * 16) 0 0;
+  color: var(--neutral-500);
+}
+
+.mapName {
+  margin: calc(var(--u) * 8) 0 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(var(--u) * 32);
+  line-height: calc(var(--u) * 34);
+  white-space: nowrap;
+  color: var(--neutral-300);
+}
+
+.mapRows {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc(var(--u) * 82);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--u) * 22);
+}
+.mapCol[data-i='4'] .mapRows {
+  top: calc(var(--u) * 114);
+}
+
+.mapRow {
+  position: relative;
+  padding-left: calc(var(--u) * 40);
+}
+
+.mapRow .subCode {
+  position: absolute;
+  left: 0;
+  top: calc(var(--u) * 4);
+  width: auto;
+  color: var(--lime-500);
+}
+
+.mapRowName {
+  display: block;
+  font-size: max(calc(var(--u) * 18), 0.9375rem);
+  font-weight: 600;
+  line-height: calc(var(--u) * 28);
+  color: var(--neutral-300);
+}
+
+.mapRowNote {
+  display: block;
+  max-width: calc(var(--u) * 250);
+  font-size: max(calc(var(--u) * 13), 0.875rem);
+  line-height: calc(var(--u) * 20);
+  color: var(--neutral-500);
+}
+
+.mapGate {
+  position: absolute;
+  left: 0;
+  top: calc(var(--u) * 386);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 12);
+  margin: 0;
+  font-size: max(calc(var(--u) * 13), 0.875rem);
+  color: var(--lime-500);
+}
+
+.map .gateBox {
+  background: var(--lime-500);
+}
+
+/* ================= MOBILE (390 × 844) ================= */
+@media (max-width: 767px) {
+  .layer {
+    --stage-w: min(100cqw, 741px);
+    --u: calc(var(--stage-w) / 390);
+  }
+
+  .stage {
+    width: calc(var(--u) * 390);
+  }
+
+  .frame {
+    --dy: 0;
+    width: calc(var(--u) * 390);
+    height: calc(var(--u) * 844);
+  }
+  .frame[data-i='4'] {
+    --dy: 48;
+  }
+  /* a promessa de aprovação é o diferencial: no mobile fica em frase, 16 px, e não em caixa-alta de 12 px */
+  .frame .gate {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: max(calc(var(--u) * 16), 1rem);
+    font-weight: 600;
+  }
+
+  .pin[data-scrub='on'] .stage {
+    height: calc(var(--u) * 844);
+  }
+
+  .grid {
+    background-size: calc((100% - var(--u) * 40) / 4) 100%;
+    background-position: calc(var(--u) * 20) 0;
+  }
+  .ruleT {
+    top: calc(var(--u) * 64);
+  }
+  .ruleB {
+    display: none;
+  }
+
+  .eyebrow {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 84);
+  }
+  .title {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 108);
+    width: calc(var(--u) * 350);
+    font-size: calc(var(--u) * 48);
+    line-height: calc(var(--u) * 48);
+  }
+  .vD {
+    display: none;
+  }
+  .vM {
+    display: inline;
+  }
+  .lead {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * (170 + var(--dy)));
+    width: calc(var(--u) * 350);
+    font-size: max(calc(var(--u) * 16), 0.9375rem);
+    line-height: 1.6;
+  }
+  .recLabel {
+    display: none;
+  }
+  .receives {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * (280 + var(--dy)));
+    width: calc(var(--u) * 350);
+    font-size: max(calc(var(--u) * 16), 0.9375rem);
+    font-weight: 400;
+    line-height: calc(var(--u) * 26);
+  }
+  .gate {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * (325 + var(--dy)));
+    gap: calc(var(--u) * 8);
+    font-size: var(--fs-label);
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    line-height: 1.33;
+  }
+  .subLabel,
+  .subs {
+    display: none;
+  }
+  .subsM {
+    display: block;
+    position: absolute;
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * (355 + var(--dy)));
+    width: calc(var(--u) * 350);
+    margin: 0;
+    color: var(--ps-text-body);
+  }
+  .motifBox {
+    left: calc(var(--u) * 35);
+    top: calc(var(--u) * 448);
+    width: calc(var(--u) * 320);
+    height: calc(var(--u) * 320);
+  }
+  .progress {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 814);
+    grid-template-columns: repeat(4, calc(var(--u) * 80));
+    gap: calc(var(--u) * 8);
+  }
+  .trackLabel {
+    display: none;
+  }
+
+  /* mapa: coluna única (o Figma não tem quadro mobile do mapa; layout proposto, textos do desenho) */
+  .map {
+    --u: calc(100vw / 390);
+    display: block;
+    min-height: 0;
+    padding: calc(var(--u) * 72) calc(var(--u) * 20) calc(var(--u) * 72);
+  }
+  .mapStage {
+    width: auto;
+    height: auto;
+    display: flex;
+    flex-direction: column;
+    gap: calc(var(--u) * 32);
+  }
+  .mapGrid {
+    display: none;
+  }
+  .mapTitle,
+  .mapLead,
+  .mapCol,
+  .mapRows,
+  .mapGate {
+    position: static;
+    width: auto;
+    height: auto;
+  }
+  .mapTitle {
+    font-size: calc(var(--u) * 64);
+    line-height: calc(var(--u) * 64);
+  }
+  .mapLead {
+    font-size: max(calc(var(--u) * 16), 0.9375rem);
+  }
+  .mapCol[data-i] {
+    left: auto;
+  }
+  .mapEyebrow {
+    margin-top: calc(var(--u) * 12);
+  }
+  .mapName {
+    font-size: calc(var(--u) * 36);
+    line-height: calc(var(--u) * 38);
+    white-space: normal;
+  }
+  .mapRows,
+  .mapCol[data-i='4'] .mapRows {
+    margin-top: calc(var(--u) * 16);
+  }
+  .mapGate {
+    margin-top: calc(var(--u) * 16);
+  }
+  .mapRowNote {
+    max-width: none;
+  }
+}
+
+/*
+ * Tablet (768 a 1023 px): o quadro de 1440 × 900 encolhe pela largura e os pisos de fonte (rem) fariam os blocos de texto se sobrepor.
+ * Aqui o texto vira uma coluna em fluxo (46 % da largura), o quadro ocupa a viewport e a régua e o progresso ficam ancorados embaixo.
+ */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .pin[data-scrub='on'] .stage {
+    height: 100svh;
+  }
+
+  .frame {
+    height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 96px calc(var(--u) * 64) 0;
+  }
+
+  .eyebrow,
+  .title,
+  .lead,
+  .recLabel,
+  .receives,
+  .gate,
+  .subLabel,
+  .subs {
+    position: static;
+    width: 46%;
+    margin: 0;
+  }
+
+  .eyebrow {
+    margin-bottom: 8px;
+  }
+  .title {
+    margin-bottom: 20px;
+  }
+  .lead {
+    margin-bottom: 28px;
+  }
+  .recLabel {
+    margin-bottom: 6px;
+  }
+  .receives {
+    margin-bottom: 18px;
+  }
+  .gate {
+    margin-bottom: 28px;
+  }
+  .subLabel {
+    margin-bottom: 6px;
+  }
+  .sub {
+    height: auto;
+    padding-block: 3px;
+  }
+  .subCode {
+    width: 36px;
+  }
+
+  .ruleB {
+    top: auto;
+    bottom: 96px;
+  }
+
+  .progress {
+    top: auto;
+    bottom: 48px;
+  }
+}
+
+/*
+ * Etapa 4 no desktop (polimento): "REFINAR E ENTREGAR" cabe numa linha a 88 px (cerca de 660 px de largura, antes do motivo, que começa em x = 760).
+ * Em duas linhas a lista de subetapas encostava na régua e na barra de progresso e o texto colava em "SUBETAPAS".
+ */
+@media (min-width: 1024px) {
+  .frame[data-i='4'] {
+    --dy: 0;
+    --sub: 610;
+  }
+  .frame[data-i='4'] .title {
+    width: calc(var(--u) * 680);
+    font-size: calc(var(--u) * 88);
+  }
+  .frame[data-i='4'] .title span {
+    display: inline !important;
+  }
+}

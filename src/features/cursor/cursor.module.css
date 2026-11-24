@@ -1,0 +1,56 @@
+.overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+/* Janela da lente: anel lime de 2 px por fora (Figma: traço OUTSIDE). Sem ticks: não carregavam informação. */
+.ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  border-radius: 50%;
+  outline: var(--ps-lens-ring-w) solid var(--ps-lens-ring);
+  will-change: transform;
+}
+
+/* Haste do toque: liga a lupa ao dedo. Só existe no modo toque. */
+.stem {
+  position: absolute;
+  left: calc(50% - 1px);
+  top: 100%;
+  width: 2px;
+  height: 0;
+  background: var(--ps-lens-ring);
+  display: none;
+}
+
+.ring[data-touch='true'] .stem {
+  display: block;
+  margin-top: 4px;
+  height: 14px;
+}
+
+/* Ponteiro real: ink com contorno lime (visível sobre o fundo escuro e dentro da lente). */
+.dot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--ps-cursor-dot-size);
+  height: var(--ps-cursor-dot-size);
+  margin: calc(var(--ps-cursor-dot-size) / -2) 0 0 calc(var(--ps-cursor-dot-size) / -2);
+  border-radius: 50%;
+  background: var(--olive-950);
+  box-shadow: 0 0 0 2px var(--ps-lens-ring);
+  will-change: transform;
+}
+
+/* Anel de foco de teclado: duplo (lime + ink) para ficar visível dentro e fora da lente. */
+.focus {
+  position: absolute;
+  outline: 2px solid var(--ps-focus-ring);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--olive-950);
+}

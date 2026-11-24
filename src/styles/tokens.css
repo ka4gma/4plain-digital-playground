@@ -1,0 +1,95 @@
+/* GERADO por scripts/sync-tokens.mjs a partir de figma/tokens.figma.json. Não editar à mão. */
+:root {
+  --black: #000000;
+  --neutral-950: #050505;
+  --neutral-900: #1a1a1a;
+  --neutral-800: #2a2a2a;
+  --neutral-600: #666666;
+  --neutral-500: #8a8a8a;
+  --neutral-300: #b8b8b8;
+  --neutral-150: #e8e8e8;
+  --neutral-100: #f5f5f5;
+  --olive-950: #121404;
+  --lime-500: #cbd32f;
+  --lime-800: #696d18;
+
+  --ps-lens-ring: var(--lime-500);
+  --ps-focus-ring: var(--lime-500);
+  --ps-cursor-dot: var(--lime-500);
+  --ps-margin-d: 64px;
+  --ps-margin-m: 20px;
+  --ps-gutter-d: 24px;
+  --ps-gutter-m: 12px;
+  --ps-section-gap-d: 160px;
+  --ps-section-gap-m: 96px;
+  --ps-lens-rest-d: 170px;
+  --ps-lens-hover-d: 210px;
+  --ps-lens-open-d: 1800px;
+  --ps-lens-rest-m: 168px;
+  --ps-lens-open-m: 1100px;
+  --ps-lens-touch-offset: 144px;
+  --ps-lens-ring-w: 2px;
+  --ps-touch-min: 44px;
+  --ps-cursor-dot-size: 10px;
+  --ps-cursor-ring-size: 56px;
+  --ps-duration-micro: 200ms;
+  --ps-duration-base: 600ms;
+  --ps-duration-scene: 1200ms;
+  --ps-duration-transition: 700ms;
+  --ps-stagger: 60ms;
+  --ps-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ps-ease-in-out: cubic-bezier(0.87, 0, 0.13, 1);
+}
+
+:root,
+[data-lens-layer="plain"] {
+  --ps-surface: var(--neutral-950);
+  --ps-surface-raised: var(--neutral-900);
+  --ps-hairline: var(--neutral-900);
+  --ps-text-display: var(--neutral-600);
+  --ps-text-body: var(--neutral-500);
+  --ps-text-strong: var(--neutral-300);
+  --ps-accent: var(--neutral-600);
+  --ps-perceived: var(--lime-500);
+  --ps-nav-link: var(--lime-500);
+  --ps-header-bg: var(--neutral-950);
+}
+
+[data-lens-layer="revealed"] {
+  --ps-surface: var(--lime-500);
+  --ps-surface-raised: var(--olive-950);
+  --ps-hairline: var(--lime-800);
+  --ps-text-display: var(--olive-950);
+  --ps-text-body: var(--olive-950);
+  --ps-text-strong: var(--olive-950);
+  --ps-accent: var(--olive-950);
+  --ps-perceived: var(--olive-950);
+  --ps-nav-link: var(--neutral-950);
+  --ps-header-bg: var(--lime-500);
+}
+
+[data-lens-layer="plain-lime"] {
+  --ps-surface: var(--lime-500);
+  --ps-surface-raised: var(--olive-950);
+  --ps-hairline: var(--lime-800);
+  --ps-text-display: var(--lime-800);
+  --ps-text-body: var(--olive-950);
+  --ps-text-strong: var(--olive-950);
+  --ps-accent: var(--lime-800);
+  --ps-perceived: var(--olive-950);
+  --ps-nav-link: var(--neutral-950);
+  --ps-header-bg: var(--lime-500);
+}
+
+[data-lens-layer="revealed-lime"] {
+  --ps-surface: var(--olive-950);
+  --ps-surface-raised: var(--neutral-900);
+  --ps-hairline: var(--neutral-800);
+  --ps-text-display: var(--lime-500);
+  --ps-text-body: var(--neutral-150);
+  --ps-text-strong: var(--neutral-100);
+  --ps-accent: var(--lime-500);
+  --ps-perceived: var(--lime-500);
+  --ps-nav-link: var(--lime-500);
+  --ps-header-bg: var(--olive-950);
+}

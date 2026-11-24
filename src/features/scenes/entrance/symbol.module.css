@@ -1,0 +1,10 @@
+.mark {
+  display: block;
+  fill: var(--ps-logo, var(--neutral-100));
+  opacity: 0.5;
+}
+
+:global([data-lens-layer='revealed']) .mark {
+  fill: var(--neutral-950);
+  opacity: 1;
+}

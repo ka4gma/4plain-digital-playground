@@ -1,0 +1,67 @@
+/*
+ * Preloader: tela escura em que uma onda lime sobe no ritmo do carregamento; depois uma segunda onda levanta tudo e mostra o site.
+ * O estado inicial é só CSS, no HTML do servidor (água embaixo, fora da tela). O JS escreve os clip-paths (só clip-path anima).
+ */
+.root {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  overflow: hidden;
+  /* Failsafe sem JS ou com JS que não chega: some em 6,5 s (espera máxima 4 s + saída ~1,5 s). */
+  animation: failsafe 0.01s linear 6.5s forwards;
+}
+
+.root[hidden] {
+  display: none;
+}
+
+@keyframes failsafe {
+  to {
+    visibility: hidden;
+    pointer-events: none;
+  }
+}
+
+/* Tampa: o fundo escuro com a água dentro; a onda de saída recorta a tampa inteira por cima. */
+.lid {
+  position: absolute;
+  inset: 0;
+  background: var(--neutral-950);
+}
+
+.fill {
+  position: absolute;
+  inset: 0;
+  background: var(--lime-500);
+}
+
+/* Crista lime-800 logo abaixo da borda da água (a onda da Connection e do Hero). */
+.crest,
+.crest2 {
+  position: absolute;
+  inset: 0;
+  background: var(--lime-800);
+}
+
+.crest2 {
+  visibility: hidden;
+}
+
+/* Só para leitores de tela (o número saiu; o estado de carregamento continua anunciado). */
+.status {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .root {
+    animation-duration: 0.01ms;
+    animation-delay: 6.5s;
+  }
+}

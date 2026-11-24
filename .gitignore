@@ -1,0 +1,18 @@
+node_modules/
+.next/
+out/
+build/
+coverage/
+*.tsbuildinfo
+next-env.d.ts
+.env
+.env.*
+!.env.example
+.vercel/
+test-results/
+playwright-report/
+assets-src/
+
+# Evidências geradas pelos scripts de QA (scripts/*.mjs, ~100 MB): reproduzíveis, ficam só na máquina
+docs/evidence/
+.playwright-mcp/

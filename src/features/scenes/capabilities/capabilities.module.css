@@ -1,0 +1,196 @@
+/*
+ * M6 Capabilities (Figma 213:171 em queda / 213:198 assentado, mobile 219:286). Quadro 1440 × 900 e 390 × 844.
+ * O CSS descreve o estado assentado (SSR, sem JS, reduced motion). Com JS, o controlador escreve `transform` por peça.
+ * Só `transform` e `opacity` animam: plano → sólido é troca de opacidade entre duas camadas.
+ */
+.section {
+  --stage-w: min(100vw, 1440px);
+  --u: min(calc(var(--stage-w) / 1440), calc(100svh / 900));
+  display: flex;
+  justify-content: center;
+  min-height: 100svh;
+  overflow: clip;
+}
+
+.stage {
+  position: relative;
+  flex: none;
+  width: calc(var(--u) * 1440);
+  height: calc(var(--u) * 900);
+}
+
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(90deg, var(--neutral-900) 1px, transparent 1px);
+  background-size: calc((100% - var(--u) * 128) / 6) 100%;
+  background-position: calc(var(--u) * 64) 0;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
+
+.title {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 112);
+  margin: 0;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(var(--u) * 158);
+  line-height: calc(var(--u) * 139);
+  white-space: nowrap;
+  color: transparent;
+  -webkit-text-stroke: 1.5px var(--neutral-500);
+}
+
+.lead {
+  position: absolute;
+  left: calc(var(--u) * 888);
+  top: calc(var(--u) * 136);
+  width: calc(var(--u) * 420);
+  margin: 0;
+  font-size: max(calc(var(--u) * 22), 1rem);
+  line-height: 1.45;
+  color: var(--neutral-500);
+}
+
+.floor {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(var(--u) * 806);
+  width: calc(var(--u) * 1312);
+  height: 2px;
+  background: var(--neutral-600);
+}
+
+.pile {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.chip {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: calc(var(--u) * var(--w));
+  height: calc(var(--u) * var(--h));
+  transform: translate(calc(var(--u) * var(--x)), calc(var(--u) * var(--y))) rotate(calc(var(--r) * 1deg));
+  transform-origin: 50% 50%;
+  font-family: var(--font-display);
+  font-size: calc(var(--u) * 56);
+  line-height: 1;
+  white-space: nowrap;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: grab;
+  will-change: transform;
+}
+
+.chip[data-held] {
+  cursor: grabbing;
+  z-index: 2;
+}
+
+.plain,
+.solid {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  padding-inline: calc(var(--u) * 26);
+}
+
+.plain {
+  color: var(--neutral-600);
+  border: 1px solid var(--neutral-600);
+}
+
+.solid {
+  background: var(--neutral-100);
+  color: var(--olive-950);
+  opacity: 0;
+  transition: opacity 240ms var(--ps-ease-out);
+}
+
+.chip[data-accent] .solid,
+.chip[data-held] .solid {
+  background: var(--lime-500);
+}
+
+.chip[data-set] .solid,
+.chip[data-held] .solid {
+  opacity: 1;
+}
+
+.hint {
+  display: none;
+  margin: 0;
+  color: var(--neutral-500);
+}
+
+/* ---------- mobile (390 × 844) ---------- */
+@media (max-width: 767px) {
+  .section {
+    --stage-w: min(100vw, 741px);
+    --u: calc(var(--stage-w) / 390);
+  }
+
+  .stage {
+    width: calc(var(--u) * 390);
+    height: calc(var(--u) * 844);
+  }
+
+  .grid {
+    background-size: calc((100% - var(--u) * 40) / 4) 100%;
+    background-position: calc(var(--u) * 20) 0;
+  }
+
+  .title {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 96);
+    font-size: calc(var(--u) * 58);
+    line-height: calc(var(--u) * 54);
+  }
+
+  .lead {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 176);
+    width: calc(var(--u) * 350);
+    font-size: max(calc(var(--u) * 16), 0.9375rem);
+  }
+
+  .floor {
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 772);
+    width: calc(var(--u) * 350);
+  }
+
+  .chip {
+    width: calc(var(--u) * var(--mw));
+    height: calc(var(--u) * var(--mh));
+    font-size: calc(var(--u) * 28);
+    transform: translate(calc(var(--u) * var(--mx)), calc(var(--u) * var(--my))) rotate(calc(var(--mr) * 1deg));
+  }
+
+  .plain,
+  .solid {
+    padding-inline: calc(var(--u) * 14);
+  }
+
+  .hint {
+    display: block;
+    position: absolute;
+    left: calc(var(--u) * 20);
+    top: calc(var(--u) * 800);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .solid {
+    transition: none;
+  }
+}

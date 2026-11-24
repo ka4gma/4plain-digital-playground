@@ -1,0 +1,192 @@
+/*
+ * Geometria do Hero A v2. Referência: quadro 1440 × 900 (desktop) e 390 × 844 (mobile) do Figma.
+ * --u = 1 px de design; escala com a largura do contêiner (cqw), com teto de 1440 px.
+ */
+.layer {
+  --stage-w: min(100cqw, 1440px);
+  --u: calc(var(--stage-w) / 1440);
+  --fs-word: calc((var(--stage-w) - var(--u) * 128) / 2.527);
+  position: relative;
+  min-height: max(100svh, calc(var(--u) * 900));
+  overflow: hidden;
+}
+
+.stage {
+  position: relative;
+  max-width: 1440px;
+  min-height: inherit;
+  margin-inline: auto;
+}
+
+/* Grade de 6 colunas, margem 64. */
+.grid {
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(90deg, var(--ps-hairline) 1px, transparent 1px);
+  background-size: calc((100% - var(--u) * 128) / 6) 100%;
+  background-position: calc(var(--u) * 64) 0;
+  background-repeat: repeat-x;
+  pointer-events: none;
+}
+
+.rule {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 1px;
+  background: var(--ps-hairline);
+  pointer-events: none;
+}
+
+.ruleTop {
+  top: calc(var(--u) * 96);
+}
+
+.ruleBottom {
+  bottom: calc(var(--u) * 96);
+}
+
+/*
+ * Hero lime (como a Connection): a página é lime com texto preto; a lente revela o escuro. A onda da Connection, espelhada, fecha o Hero:
+ * a seção é recortada pela borda da onda (clip-path, HeroWave) e a faixa lime-800 acompanha a borda. --wu = 1 px de design da onda.
+ */
+.entrance {
+  --wu: calc(min(100vw, 1440px) / 1440);
+  position: relative;
+}
+
+.ribbon {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: calc(var(--wu) * 170);
+  z-index: 2;
+  background: var(--lime-800);
+  pointer-events: none;
+}
+
+:global([data-reveal-scope='entrance']) {
+  background: var(--lime-500);
+  --ps-ambient: rgb(105, 109, 24);
+}
+
+:global([data-reveal-scope='entrance'] [data-lens-layer='plain']) {
+  --ps-surface: var(--lime-500);
+  --ps-hairline: color-mix(in srgb, var(--lime-800) 38%, transparent);
+  --ps-text-display: var(--neutral-950);
+  /* Cabeçalho preto (o mesmo escuro da lente aberta): sobre a textura de pontos o texto escuro ficava ilegível */
+  --ps-nav-link: var(--lime-500);
+  --ps-header-line: var(--neutral-800);
+  --ps-panel: var(--neutral-950);
+}
+
+:global([data-reveal-scope='entrance'] [data-lens-layer='revealed']) {
+  --ps-surface: var(--olive-950);
+  --ps-surface-raised: var(--neutral-900);
+  --ps-hairline: transparent;
+  --ps-text-display: var(--lime-500);
+  --ps-nav-link: var(--lime-500);
+  --ps-header-bg: transparent;
+  --ps-texture: rgba(203, 211, 47, 0.16);
+  --ps-glow: rgba(203, 211, 47, 0.1);
+  --ps-vignette: rgba(0, 0, 0, 0.4);
+}
+
+/* Símbolo 4P: lime sobre o cabeçalho preto (plano) e na lente escura. */
+:global([data-reveal-scope='entrance'] [data-lens-layer='plain'] [class*='mark']) {
+  fill: var(--lime-500);
+  opacity: 1;
+}
+
+:global([data-reveal-scope='entrance'] [data-lens-layer='revealed'] [class*='mark']) {
+  fill: var(--lime-500);
+}
+
+/*
+ * Anton, 4PLAIN: avanço 2,574 em; tinta de 0,009 em a 2,536 em (largura 2,527 em), altura de caixa de 0,86 em, base reta.
+ * O corpo faz a tinta ocupar a largura interna da grade (64 → 1376 px); a margem esquerda desconta o recuo lateral do 4.
+ * Vertical: o centro da tinta fica no centro do Hero (as duas réguas são simétricas); 0,0079 em corrige o miolo da caixa de linha.
+ */
+.word {
+  position: absolute;
+  left: calc(var(--u) * 64 - 0.009em);
+  top: 50%;
+  transform: translateY(calc(-50% + 0.0079em));
+  margin: 0;
+  /* A tinta (0,86 em) passa da caixa de linha (0,82 em): sem folga, a máscara do meio-tom cortaria o topo das letras. */
+  padding-block: 0.06em;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: var(--fs-word);
+  line-height: 0.82;
+  white-space: nowrap;
+}
+
+/* Linha sob o título: a tinta do 4PLAIN termina 0,43 em abaixo do centro do Hero (as duas camadas usam o mesmo desenho). */
+.descriptor {
+  position: absolute;
+  left: calc(var(--u) * 64);
+  top: calc(50% + var(--fs-word) * 0.43 + var(--u) * 30);
+  margin: 0;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: max(calc(var(--u) * 32), 1.125rem);
+  line-height: 1.2;
+  letter-spacing: -0.005em;
+  color: var(--ps-text-display);
+}
+
+/* Opacidade do título no estado plano: um valor só para ajustar (1 = sólido). */
+.wordPlain {
+  --word-opacity: 1;
+  color: var(--ps-text-display);
+  opacity: var(--word-opacity);
+}
+
+.wordRevealed {
+  color: var(--ps-text-display);
+}
+
+.letter {
+  display: inline-block;
+  transform: translateY(calc(var(--dy, 0) * 1em)) rotate(calc(var(--rot, 0) * 1deg));
+  transform-origin: 50% 60%;
+}
+
+/* Mobile: quadro de 390 × 844 do Figma. */
+@media (max-width: 767px) {
+  .layer {
+    --stage-w: min(100cqw, 741px);
+    --u: calc(var(--stage-w) / 390);
+    --fs-word: calc((var(--stage-w) - var(--u) * 40) / 2.527);
+    min-height: max(100svh, calc(var(--u) * 844));
+  }
+
+  .grid {
+    background-size: calc((100% - var(--u) * 40) / 4) 100%;
+    background-position: calc(var(--u) * 20) 0;
+  }
+
+  .ruleTop {
+    top: calc(var(--u) * 64);
+  }
+
+  .ruleBottom {
+    bottom: calc(var(--u) * 72);
+  }
+
+  .entrance {
+    --wu: calc(min(100vw, 741px) / 390 * 0.47);
+  }
+
+  .word {
+    left: calc(var(--u) * 20 - 0.009em);
+  }
+
+  .descriptor {
+    left: calc(var(--u) * 20);
+    top: calc(50% + var(--fs-word) * 0.43 + var(--u) * 20);
+    font-size: max(calc(var(--u) * 22), 1.125rem);
+  }
+}

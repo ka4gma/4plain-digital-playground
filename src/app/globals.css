@@ -1,0 +1,13 @@
+@import '../styles/tokens.css';
+@import '../styles/reset.css';
+@import '../styles/typography.css';
+@import '../styles/modes.css';
+@import '../styles/focus.css';
+@import '../styles/motion.css';
+@import '../styles/print.css';
+
+/* O conteúdo fica acima da textura fixa da página (PageTexture). */
+#conteudo {
+  position: relative;
+  z-index: 1;
+}

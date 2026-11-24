@@ -1,0 +1,24 @@
+/*
+ * Meio-tom da fonte. Fica abaixo da camada plana (z -1 dentro do escopo da lente) e da camada revelada (z 1):
+ * os pontos aparecem em volta da lente e se fundem à borda dela.
+ */
+.canvas {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: -1; /* abaixo da camada plana (logo, menu e texto ficam legíveis); o escopo da lente é um contexto de empilhamento */
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* Textura da página: canvas fixo atrás das seções (a <main> fica acima, z-index 1). */
+.page {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  width: 100vw;
+  height: 100dvh;
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+}
