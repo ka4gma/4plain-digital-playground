@@ -26,6 +26,7 @@ Status: **arquitetura proposta, para aprovação**. Sem dependências instaladas
 | [26-AJUSTES-POS-M8.md](26-AJUSTES-POS-M8.md) | Ajustes pós-M8: textura na página toda, lente menor, fundo da lente aberta |
 | [27-M9-REPORT.md](27-M9-REPORT.md) | **Relatório final (M9):** SEO, QA nas 4 larguras, axe, desempenho, checklist item a item, pendências |
 | [28-CRITIQUE-IMPECCABLE.md](28-CRITIQUE-IMPECCABLE.md) | Crítica de design (impeccable), correções de tipografia/acessibilidade e motion do 4PLAIN no Hero |
+| [29-DEPLOY-GITHUB-PAGES.md](29-DEPLOY-GITHUB-PAGES.md) | Publicação no GitHub Pages: workflow, export estático, variáveis, QA, exposição pública |
 | [08-HERO-A-V2.md](08-HERO-A-V2.md) | **Hero vigente:** Alternativa A v2, revisão crítica e sistema derivado do símbolo 4P e da onda |
 
 Fonte de verdade visual: Figma `aUAXsTdOmQ82XpDjuRX77t`, página Digital Playground (`210:112`).
