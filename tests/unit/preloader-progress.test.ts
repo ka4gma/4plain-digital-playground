@@ -33,7 +33,7 @@ describe('preloader: número mostrado', () => {
   it('limita a velocidade: tudo em cache não pula de 0 a 100 num quadro', () => {
     const v = stepShown(0, 1, 0.016);
     expect(v).toBeGreaterThan(0);
-    expect(v).toBeLessThanOrEqual(1.6 * 0.016 + 1e-9);
+    expect(v).toBeLessThanOrEqual(2.4 * 0.016 + 1e-9);
   });
 
   it('chega a 1 em tempo finito', () => {
@@ -44,7 +44,7 @@ describe('preloader: número mostrado', () => {
       t += 1 / 60;
     }
     expect(t).toBeLessThan(2);
-    expect(t).toBeGreaterThan(0.45);
+    expect(t).toBeGreaterThan(0.35);
   });
 });
 

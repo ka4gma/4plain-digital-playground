@@ -88,8 +88,12 @@ if (expect === 'none') {
     const { ctx, p } = await open(1440, 900, '&ps=3');
     await p.evaluate(() => window.scrollTo(0, document.getElementById('processo').getBoundingClientRect().top + window.scrollY));
     await p.waitForTimeout(1200);
-    const d = await p.evaluate(() => [...document.querySelectorAll('#processo [data-lens-layer="plain"] [data-i="3"] [data-level] > i')].slice(0, 8).map((i) => [getComputedStyle(i).transitionDelay, getComputedStyle(i).transitionDuration, getComputedStyle(i).opacity]));
-    check('Process: cascata de 60 ms entre elementos, 600 ms, todos visíveis ao fim', d.length === 8 && d[0][0] === '0s' && Math.abs(parseFloat(d[4][0]) - 0.24) < 0.01 && d.every((x) => x[1] === '0.6s' && x[2] === '1'), JSON.stringify(d.slice(0, 5)));
+    const d = await p.evaluate(() => {
+      const m = document.querySelector('#processo [data-lens-layer="plain"] [data-live]');
+      const layers = [...m.querySelectorAll('[class*="outline"]')].slice(0, 8).map((i) => [getComputedStyle(i).transitionDelay, getComputedStyle(i).transitionDuration]);
+      return { lv: getComputedStyle(m).getPropertyValue('--lv').trim(), layers };
+    });
+    check('Process: motivo vivo no nível da etapa; cascata de 40 ms entre blocos, 560 ms', d.lv === '3' && d.layers.length === 8 && d.layers[0][0] === '0s' && Math.abs(parseFloat(d.layers[4][0]) - 0.16) < 0.01 && d.layers.every((x) => x[1] === '0.56s'), JSON.stringify(d));
     await ctx.close();
   }
 

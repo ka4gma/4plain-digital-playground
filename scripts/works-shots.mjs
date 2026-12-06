@@ -26,7 +26,7 @@ const toWorks = (p) => p.evaluate(() => window.scrollTo(0, document.getElementBy
 const rowCenter = (p, slug) => p.evaluate((s) => { const r = document.querySelector(`#trabalhos [data-work-link][data-slug="${s}"] span`).getBoundingClientRect(); return { x: r.left + Math.min(r.width / 2, 300), y: r.top + r.height / 2 }; }, slug);
 const state = (p) => p.evaluate(() => { const s = document.getElementById('trabalhos'); const dw = s.querySelector('[data-works-detail]'); return { works: s.dataset.works, open: s.dataset.open ?? null, vis: getComputedStyle(dw).visibility, clip: dw.style.clipPath, inert: dw.inert, idxInert: s.querySelector('[data-works-index]').inert, h: s.offsetHeight }; });
 
-const slugs = ['metodo-eixo', 'bicho-de-casa', 'personal-trainer', 'bio-4plain'];
+const slugs = ['metodo-eixo', 'bicho-de-casa', 'personal-trainer'];
 
 // 1. índice desktop
 {
@@ -37,7 +37,7 @@ const slugs = ['metodo-eixo', 'bicho-de-casa', 'personal-trainer', 'bio-4plain']
   const s0 = await state(p);
   check('índice: ligado (data-works) e obras fechadas', s0.works === 'on' && s0.open === null && s0.vis === 'hidden' && s0.inert, JSON.stringify(s0));
   const rows = await p.$$eval('#trabalhos [data-work-link]', (a) => a.map((x) => x.getAttribute('href')));
-  check('índice: 4 links para as obras', rows.length === 4 && rows.every((h) => h.startsWith('#obra-')), rows.join(','));
+  check('índice: 3 links para as obras', rows.length === 3 && rows.every((h) => h.startsWith('#obra-')), rows.join(','));
   const c = await rowCenter(p, 'bicho-de-casa');
   await p.mouse.move(c.x - 200, c.y - 100);
   await p.mouse.move(c.x, c.y, { steps: 12 });
@@ -92,7 +92,7 @@ const slugs = ['metodo-eixo', 'bicho-de-casa', 'personal-trainer', 'bio-4plain']
   }
   // Esc fecha
   await toWorks(p);
-  const c = await rowCenter(p, 'bio-4plain');
+  const c = await rowCenter(p, 'personal-trainer');
   await p.mouse.click(c.x, c.y);
   await p.waitForTimeout(1500);
   await p.keyboard.press('Escape');
@@ -142,7 +142,7 @@ const slugs = ['metodo-eixo', 'bicho-de-casa', 'personal-trainer', 'bio-4plain']
     const arts = [...s.querySelectorAll('[data-lens-layer="plain"] article')].map((a) => ({ id: a.id, vis: getComputedStyle(a).display !== 'none' }));
     return { n: arts.length, allVisible: arts.every((a) => a.vis), ids: arts.map((a) => a.id).join(','), h: s.offsetHeight };
   });
-  check('sem JS: 4 obras acessíveis (empilhadas) e âncoras do índice', info.n === 4 && info.allVisible && info.h > 3000, JSON.stringify(info));
+  check('sem JS: 3 obras acessíveis (empilhadas) e âncoras do índice', info.n === 3 && info.allVisible && info.h > 2500, JSON.stringify(info));
   await p.screenshot({ path: `${out}/1440-sem-js.png`, fullPage: false });
   await ctx.close();
 }

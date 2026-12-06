@@ -78,6 +78,8 @@ export function ProcessLayer({ mode }: { mode: LensMode }) {
             <Frame key={s.index} s={s} mode={mode} />
           ))}
         </div>
+        {/* Motivo vivo (só com rolagem ligada): segue a etapa; na lente fica no acabamento final. */}
+        <div className={styles.liveBox}>{plain ? <ProcessMotif live /> : <ProcessMotif level={4} panel />}</div>
       </div>
     </div>
   );

@@ -30,7 +30,25 @@ void main() {
   float r;
   bool ok;
   vec2 pos;
-  if (uC.x > 0.5) {
+  if (uC.x > 1.5) {
+    // textura da página: as mesmas ondas lentas, mais (a) entrada em diagonal (uB.x = progresso 0..1), (b) deriva com a rolagem (uC.w = scrollY),
+    // (c) uma faixa de brilho que atravessa a página na diagonal e (d) o cursor: perto dele os pontos incham e se afastam (uLens, uA, uB.y, uB.z).
+    vec2 p = aP.xy;
+    float tt = uC.y;
+    float sy = p.y + uC.w * 0.12;
+    float f = 0.5 + 0.5 * (0.6 * sin(p.x * 0.0072 + tt * 0.8) * sin(sy * 0.0105 - tt * 0.6) + 0.4 * sin((p.x * 0.55 + sy) * 0.0049 + tt * 0.45));
+    float glyph = step(${(BG_COV + 0.02).toFixed(2)}, aP.z);
+    float along = p.x * 0.6 + p.y * 0.8;
+    float span = uSize.x * 0.6 + uSize.y * 0.8 + 1100.0;
+    float bd = (along - (mod(tt * 150.0, span) - 400.0)) / 170.0;
+    float band = exp(-bd * bd);
+    float ig = clamp(uB.x * 2.0 - (p.x / uSize.x * 0.6 + p.y / uSize.y * 0.4), 0.0, 1.0);
+    ig = ig * ig * (3.0 - 2.0 * ig);
+    r = uB.w * uC.z * (0.32 + 0.68 * f * f) * (1.0 + 0.5 * band) * (1.0 + k) * ig * (1.0 - glyph);
+    r = min(r, uB.w * 1.15);
+    ok = r >= 0.45;
+    pos = uLens + d * (1.0 + uB.y * k) + uA.zw * uB.z * k;
+  } else if (uC.x > 0.5) {
     // textura: ondas lentas (soma de senoides, periódicas) modulam o raio de cada ponto; some onde a lente toma conta
     vec2 p = aP.xy;
     float tt = uC.y;

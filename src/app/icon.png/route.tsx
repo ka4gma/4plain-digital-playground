@@ -1,11 +1,12 @@
 import { ImageResponse } from 'next/og';
 import { SYMBOL_HEIGHT, SYMBOL_PATH, SYMBOL_WIDTH } from '@/features/scenes/entrance/symbol';
 
-export const size = { width: 64, height: 64 };
-export const contentType = 'image/png';
+export const dynamic = 'force-static';
+
+const size = { width: 64, height: 64 };
 
 /** Ícone da aba: o símbolo 4P em lime sobre preto (geometria medida do logotipo da marca). */
-export default function Icon() {
+export function GET() {
   return new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', alignItems: 'center', justifyContent: 'center', background: '#050505' }}>

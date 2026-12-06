@@ -11,9 +11,9 @@ const shell = path.join(os.homedir(), 'AppData/Local/ms-playwright/chromium_head
 const b = await chromium.launch({ executablePath: shell, args: ['--use-gl=angle', '--use-angle=d3d11', '--ignore-gpu-blocklist'] });
 const logs = [];
 const check = (n, ok, d = '') => console.log(`${ok ? 'PASS' : 'FAIL'}  ${n}  ${d}`);
-const slugs = ['metodo-eixo', 'bicho-de-casa', 'personal-trainer', 'bio-4plain'];
+const slugs = ['metodo-eixo', 'bicho-de-casa', 'personal-trainer'];
 // instantes (ms) do loop onde a câmera está parada em cada trecho
-const stops = { 'metodo-eixo': [1000, 6000, 11000], 'bicho-de-casa': [1000, 5500, 10500], 'personal-trainer': [1000, 5500, 10500], 'bio-4plain': [500, 7000] };
+const stops = { 'metodo-eixo': [1000, 6000, 11000], 'bicho-de-casa': [1000, 5500, 10500], 'personal-trainer': [1000, 5500, 10500] };
 
 for (const [vw, vh] of [[1440, 900], [390, 844]]) {
   const ctx = await b.newContext({ viewport: { width: vw, height: vh }, ...(vw < 768 ? { hasTouch: true, isMobile: true, deviceScaleFactor: 2 } : {}) });

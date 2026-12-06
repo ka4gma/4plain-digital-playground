@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { indexMeta, works, worksUi, workHref, workId } from '@/data/works';
+import { indexMeta, pausedWorks, works, worksUi, workHref, workId } from '@/data/works';
 
 describe('dados de Works', () => {
-  it('tem as 4 obras na ordem do Figma, com slugs únicos', () => {
-    expect(works.map((w) => w.slug)).toEqual(['metodo-eixo', 'bicho-de-casa', 'personal-trainer', 'bio-4plain']);
-    expect(new Set(works.map((w) => w.slug)).size).toBe(4);
+  it('mostra 3 obras na ordem do Figma, com slugs únicos; a Bio 4PLAIN está pausada (fora da lista)', () => {
+    expect(works.map((w) => w.slug)).toEqual(['metodo-eixo', 'bicho-de-casa', 'personal-trainer']);
+    expect(new Set(works.map((w) => w.slug)).size).toBe(3);
+    expect(pausedWorks.map((w) => w.slug)).toEqual(['bio-4plain']);
   });
 
   it('toda obra e todo texto de interface tem source', () => {
@@ -24,13 +25,13 @@ describe('dados de Works', () => {
   it('nenhum estudo é apresentado como trabalho de cliente', () => {
     expect(worksUi.indexNoteDesktop.text).toContain('Nenhum deles é trabalho de cliente');
     expect(worksUi.indexNoteMobile.text).toContain('Nenhum é trabalho de cliente');
-    // Bio 4PLAIN é projeto da própria 4plain; os outros três são estudos sem cliente
+    // os três estudos exibidos são sem cliente (a Bio 4PLAIN, projeto da própria 4plain, está pausada)
     expect(works.filter((w) => w.fictional).map((w) => w.slug)).toEqual(['metodo-eixo', 'bicho-de-casa', 'personal-trainer']);
   });
 
   it('metadados do índice, âncoras e ids', () => {
     expect(indexMeta(works[0]!)).toBe('Estudo conceitual · 2026');
-    expect(indexMeta(works[3]!)).toBe('Projeto de estudo · 2026');
+    expect(indexMeta(pausedWorks[0]!)).toBe('Projeto de estudo · 2026');
     expect(workHref(works[1]!)).toBe('#obra-bicho-de-casa');
     expect(workId(works[1]!)).toBe('obra-bicho-de-casa');
   });

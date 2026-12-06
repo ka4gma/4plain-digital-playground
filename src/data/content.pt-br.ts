@@ -11,7 +11,7 @@ export const hero = {
   signature: { text: '4PLAIN Studio · estúdio criativo e tecnológico', source: 'usuário' },
   wordmark: { text: '4PLAIN', source: 'figma' },
   /** Linha sob o título do Hero (texto dado pelo usuário em 2026-11-24). */
-  descriptor: { text: 'Quer crescer? Precisa aparecer', source: 'usuário' },
+  descriptor: { text: 'Não criamos artes, resolvemos problemas', source: 'usuário' },
 } as const satisfies Record<string, Copy>;
 
 /** Preloader (Figma 212:112). */

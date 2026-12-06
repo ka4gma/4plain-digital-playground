@@ -1,4 +1,6 @@
+import Link from 'next/link';
 import { connection } from '@/data/content.pt-br';
+import { privacy } from '@/data/privacy.pt-br';
 import type { ContactChannel } from '@/data/contact';
 import type { LensMode } from '@/features/lens/types';
 import { EmailButton } from './EmailButton';
@@ -102,10 +104,15 @@ export function ConnectionLayer({ mode, channels }: { mode: LensMode; channels: 
             ) : null}
             <div className={styles.footRule} />
             <p className={`${styles.foot} label`}>{connection.footer.text}</p>
-            <a className={`label ${styles.top}`} href="#topo" data-lens-hide>
-              {connection.backToTop.text}
-              <Icon id="up" />
-            </a>
+            <div className={styles.footLinks}>
+              <Link className={`label ${styles.legal}`} href="/privacidade" prefetch={false} data-lens-hide>
+                {privacy.footerLink}
+              </Link>
+              <a className={`label ${styles.top}`} href="#topo" data-lens-hide>
+                {connection.backToTop.text}
+                <Icon id="up" />
+              </a>
+            </div>
           </>
         ) : null}
       </div>

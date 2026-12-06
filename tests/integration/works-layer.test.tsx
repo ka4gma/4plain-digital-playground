@@ -22,32 +22,32 @@ describe('Works: marcação', () => {
     expect(container.querySelector('[data-reveal-scope="work-detail"]')).not.toBeNull();
   });
 
-  it('índice: 4 links para as obras só na camada plana', () => {
+  it('índice: 3 links para as obras só na camada plana', () => {
     const idx = container.querySelector('[data-reveal-scope="works"]')!;
     const plainLinks = idx.querySelectorAll('[data-lens-layer="plain"] a[data-work-link]');
     expect([...plainLinks].map((a) => a.getAttribute('href'))).toEqual(works.map((w) => `#obra-${w.slug}`));
     expect(idx.querySelectorAll('[data-lens-layer="revealed"] a').length).toBe(0);
   });
 
-  it('índice: a camada revelada é decorativa e traz o mock das 4 obras', () => {
+  it('índice: a camada revelada é decorativa e traz o mock das 3 obras', () => {
     const rev = container.querySelector('[data-reveal-scope="works"] [data-lens-layer="revealed"]')!;
     expect(rev.getAttribute('aria-hidden')).toBe('true');
     expect(rev.hasAttribute('inert')).toBe(true);
-    expect(rev.querySelectorAll('[data-slug][class*="idxMock"]').length).toBe(4);
+    expect(rev.querySelectorAll('[data-slug][class*="idxMock"]').length).toBe(3);
   });
 
-  it('obras: 4 artigos com id e título na camada plana; sem ids na revelada', () => {
+  it('obras: 3 artigos com id e título na camada plana; sem ids na revelada', () => {
     const plain = container.querySelector('[data-reveal-scope="work-detail"] [data-lens-layer="plain"]')!;
     const rev = container.querySelector('[data-reveal-scope="work-detail"] [data-lens-layer="revealed"]')!;
     expect([...plain.querySelectorAll('article')].map((a) => a.id)).toEqual(works.map((w) => `obra-${w.slug}`));
     expect(rev.querySelectorAll('[id]').length).toBe(0);
     expect(rev.querySelectorAll('button').length).toBe(0);
-    expect(plain.querySelectorAll('button[data-works-back]').length).toBe(4);
+    expect(plain.querySelectorAll('button[data-works-back]').length).toBe(3);
   });
 
-  it('"Próximo" existe nas 3 primeiras obras e aponta para a seguinte; a última não tem', () => {
+  it('"Próximo" existe nas 2 primeiras obras e aponta para a seguinte; a última não tem', () => {
     const nexts = [...container.querySelectorAll('[data-lens-layer="plain"] button[data-works-next]')].map((b) => b.getAttribute('data-works-next'));
-    expect(nexts).toEqual(['bicho-de-casa', 'personal-trainer', 'bio-4plain']);
+    expect(nexts).toEqual(['bicho-de-casa', 'personal-trainer']);
   });
 
   it('cada obra mostra natureza, ano, escopo e situação e o texto do Figma', () => {

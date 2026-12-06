@@ -229,10 +229,25 @@
   color: var(--olive-950);
 }
 
-.top {
+.footLinks {
   position: absolute;
   right: calc(var(--u) * 64);
   top: calc(var(--u) * 836);
+  display: flex;
+  align-items: center;
+  gap: calc(var(--u) * 40);
+}
+
+.legal {
+  display: inline-flex;
+  align-items: center;
+  min-height: var(--ps-touch-min);
+  color: var(--olive-950);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+.top {
   display: inline-flex;
   align-items: center;
   gap: calc(var(--u) * 12);
@@ -307,6 +322,16 @@
     letter-spacing: 0.12em;
     font-size: var(--fs-label);
     font-weight: 500;
+  }
+
+  .footLinks {
+    right: calc(var(--u) * 20);
+    top: calc(var(--u) * 792);
+  }
+
+  .legal {
+    min-height: 0;
+    padding-block: calc(var(--u) * 6);
   }
 
   .top {

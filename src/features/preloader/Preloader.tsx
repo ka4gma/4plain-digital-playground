@@ -16,7 +16,8 @@ const WAVE_SPEED = 3.2;
 
 function snapshot(): LoadSnapshot {
   const faces = Array.from(document.fonts);
-  const images = Array.from(document.images);
+  // Imagens `loading="lazy"` (Works, fora da dobra) só carregam perto da rolagem: esperar por elas travava o preloader até o limite de 4 s.
+  const images = Array.from(document.images).filter((i) => i.loading !== 'lazy');
   return {
     fonts: { done: faces.filter((f) => f.status === 'loaded' || f.status === 'error').length, total: faces.length },
     images: { done: images.filter((i) => i.complete).length, total: images.length },

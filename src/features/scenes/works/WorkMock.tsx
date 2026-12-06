@@ -1,5 +1,6 @@
 import type { LensMode } from '@/features/lens/types';
 import type { WorkSlug } from '@/data/works';
+import { withBase } from '@/data/site';
 import styles from './mocks.module.css';
 
 /**
@@ -42,7 +43,7 @@ export function WorkMock({ slug, mode, kind = 'site', className }: MockProps) {
         <img
           className={styles.shot}
           data-kind={key}
-          src={shot.src}
+          src={withBase(shot.src)}
           width={shot.w}
           height={shot.h}
           alt={mode === 'plain' ? shot.alt : ''}

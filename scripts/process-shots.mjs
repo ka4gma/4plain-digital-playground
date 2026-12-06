@@ -50,7 +50,7 @@ for (const n of [1, 2, 3, 4]) {
   await p.waitForTimeout(900);
   await p.screenshot({ path: `${out}/1440-etapa1-lente.png` });
   const r = await p.evaluate(() => { const l = document.querySelector('#processo [data-lens-layer="revealed"]'); return { vis: getComputedStyle(l).visibility, clip: l.style.clipPath.slice(0, 12), aria: l.getAttribute('aria-hidden'), inert: l.hasAttribute('inert'), lvl: [...l.querySelectorAll('[data-level]')].map((m) => m.dataset.level).join('') }; });
-  check('lente do Process: camada revelada ativa, decorativa e com o motivo no nível 4', r.vis === 'visible' && r.clip.startsWith('circle') && r.aria === 'true' && r.inert && r.lvl === '4444', JSON.stringify(r));
+  check('lente do Process: camada revelada ativa, decorativa e com o motivo no nível 4', r.vis === 'visible' && r.clip.startsWith('circle') && r.aria === 'true' && r.inert && /^4+$/.test(r.lvl), JSON.stringify(r));
   await ctx.close();
 }
 

@@ -126,9 +126,13 @@
 /* Linha sob o título: a tinta do 4PLAIN termina 0,43 em abaixo do centro do Hero (as duas camadas usam o mesmo desenho). */
 .descriptor {
   position: absolute;
+  /* Centralizada na mesma largura da tinta do 4PLAIN (64 → 1376 px): o centro da frase é o centro do título. */
   left: calc(var(--u) * 64);
+  right: calc(var(--u) * 64);
   top: calc(50% + var(--fs-word) * 0.43 + var(--u) * 30);
   margin: 0;
+  text-align: center;
+  text-wrap: balance;
   font-family: var(--font-body);
   font-weight: 600;
   font-size: max(calc(var(--u) * 32), 1.125rem);
@@ -186,6 +190,7 @@
 
   .descriptor {
     left: calc(var(--u) * 20);
+    right: calc(var(--u) * 20);
     top: calc(50% + var(--fs-word) * 0.43 + var(--u) * 20);
     font-size: max(calc(var(--u) * 22), 1.125rem);
   }

@@ -22,7 +22,7 @@ export interface Work {
   readonly source: ContentSource;
 }
 
-export const works: readonly Work[] = [
+const activeWorks: readonly Work[] = [
   {
     slug: 'metodo-eixo',
     title: 'MÉTODO EIXO',
@@ -75,6 +75,10 @@ export const works: readonly Work[] = [
     fictional: true,
     source: 'figma',
   },
+];
+
+/** Obras pausadas: fora do site por decisão do usuário (2026-11-25); dados, imagem (public/works) e CSS ficam para voltar depois. */
+export const pausedWorks: readonly Work[] = [
   {
     slug: 'bio-4plain',
     title: 'BIO 4PLAIN',
@@ -94,6 +98,9 @@ export const works: readonly Work[] = [
     source: 'figma',
   },
 ];
+
+/** Obras exibidas no site (índice, páginas de obra e navegação "Próximo"). */
+export const works: readonly Work[] = activeWorks;
 
 /** Textos de interface do M4 (rótulos do desenho e nomes acessíveis). */
 export const worksUi = {

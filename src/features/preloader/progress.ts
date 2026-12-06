@@ -29,7 +29,7 @@ export function combineProgress(s: LoadSnapshot): number {
  * Número mostrado: persegue o alvo com suavização e nunca anda mais rápido que `maxPerSecond` (o contador não
  * pula de 0 a 100 quando tudo já está em cache) nem volta atrás.
  */
-export function stepShown(shown: number, target: number, dtSeconds: number, maxPerSecond = 1.6): number {
+export function stepShown(shown: number, target: number, dtSeconds: number, maxPerSecond = 2.4): number {
   if (target <= shown) return shown;
   const eased = shown + (target - shown) * (1 - Math.exp(-dtSeconds * 8));
   return Math.min(target, Math.min(eased, shown + maxPerSecond * dtSeconds));

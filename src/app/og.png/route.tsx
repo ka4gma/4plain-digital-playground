@@ -2,12 +2,12 @@ import { ImageResponse } from 'next/og';
 import { siteDescription, siteName } from '@/data/site';
 import { SYMBOL_HEIGHT, SYMBOL_PATH, SYMBOL_WIDTH } from '@/features/scenes/entrance/symbol';
 
-export const size = { width: 1200, height: 630 };
-export const contentType = 'image/png';
-export const alt = `${siteName}: estúdio criativo e tecnológico`;
+export const dynamic = 'force-static';
+
+const size = { width: 1200, height: 630 };
 
 /** Imagem de compartilhamento: símbolo 4P lime, nome e a frase do site sobre preto. Sem fonte da marca (o gerador não lê woff2): usa a padrão. */
-export default function OpengraphImage() {
+export function GET() {
   return new ImageResponse(
     (
       <div style={{ width: '100%', height: '100%', display: 'flex', flexDirection: 'column', justifyContent: 'space-between', background: '#050505', padding: 72 }}>

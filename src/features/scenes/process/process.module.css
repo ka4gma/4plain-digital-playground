@@ -87,18 +87,20 @@
   opacity: 1;
 }
 
-/* Cascata do motivo (matriz H2, "Fidelidade do Process"): 600 ms ease-out, 60 ms entre elementos, na ordem de leitura. Só opacidade. */
-.pin[data-scrub='on'] .motifBox > div > i {
-  opacity: 0;
-  transition: opacity 200ms var(--ps-ease-out);
+/*
+ * Motivo: com rolagem ligada há UM motivo vivo (`.liveBox`) que se transforma de uma etapa para a outra (a página ganha acabamento);
+ * os motivos estáticos de cada quadro (`.frame .motifBox`) ficam só para o fallback sem JS e com movimento reduzido.
+ */
+.liveBox {
+  display: none;
 }
 
-.pin[data-scrub='on'][data-step='1'] .frame[data-i='1'] .motifBox > div > i,
-.pin[data-scrub='on'][data-step='2'] .frame[data-i='2'] .motifBox > div > i,
-.pin[data-scrub='on'][data-step='3'] .frame[data-i='3'] .motifBox > div > i,
-.pin[data-scrub='on'][data-step='4'] .frame[data-i='4'] .motifBox > div > i {
-  opacity: 1;
-  transition: opacity 600ms var(--ps-ease-out) calc(var(--d, 0) * 60ms);
+.pin[data-scrub='on'] .liveBox {
+  display: block;
+}
+
+.pin[data-scrub='on'] .frame .motifBox {
+  display: none;
 }
 
 /* ---------- quadro ---------- */
@@ -258,7 +260,8 @@
   display: none;
 }
 
-.motifBox {
+.motifBox,
+.liveBox {
   position: absolute;
   left: calc(var(--u) * 736);
   top: calc(var(--u) * 148);
@@ -556,7 +559,8 @@
     margin: 0;
     color: var(--ps-text-body);
   }
-  .motifBox {
+  .motifBox,
+  .liveBox {
     left: calc(var(--u) * 35);
     top: calc(var(--u) * 448);
     width: calc(var(--u) * 320);

@@ -1,7 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import localFont from 'next/font/local';
 import { MotionProvider } from '@/motion/MotionProvider';
-import { siteDescription, siteLang, siteName, siteTitle, getSiteUrl } from '@/data/site';
+import { siteDescription, siteLang, siteName, siteTitle, getSiteUrl, withBase } from '@/data/site';
 import { a11y } from '@/data/content.pt-br';
 import './globals.css';
 
@@ -24,6 +24,9 @@ const poppins = localFont({
 });
 
 const siteUrl = getSiteUrl();
+/** Ícone e imagem de compartilhamento são rotas com extensão (.png): a Pages serve pelo tipo do arquivo, e as URLs absolutas já levam o prefixo do site. */
+const iconUrl = siteUrl ? `${siteUrl}/icon.png` : withBase('/icon.png');
+const ogUrl = siteUrl ? `${siteUrl}/og.png` : withBase('/og.png');
 
 export const metadata: Metadata = {
   title: { default: siteTitle, template: `%s | ${siteName}` },
@@ -35,8 +38,17 @@ export const metadata: Metadata = {
   category: 'design',
   formatDetection: { telephone: false, email: false, address: false },
   ...(siteUrl ? { metadataBase: new URL(siteUrl), alternates: { canonical: '/' } } : {}),
-  openGraph: { title: siteTitle, description: siteDescription.text, siteName, locale: 'pt_BR', type: 'website', ...(siteUrl ? { url: '/' } : {}) },
-  twitter: { card: 'summary_large_image', title: siteTitle, description: siteDescription.text },
+  icons: { icon: [{ url: iconUrl, type: 'image/png', sizes: '64x64' }] },
+  openGraph: {
+    title: siteTitle,
+    description: siteDescription.text,
+    siteName,
+    locale: 'pt_BR',
+    type: 'website',
+    images: [{ url: ogUrl, width: 1200, height: 630, alt: `${siteName}: estúdio criativo e tecnológico` }],
+    ...(siteUrl ? { url: '/' } : {}),
+  },
+  twitter: { card: 'summary_large_image', title: siteTitle, description: siteDescription.text, images: [ogUrl] },
   robots: {
     index: true,
     follow: true,

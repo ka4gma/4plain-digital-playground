@@ -38,12 +38,15 @@ describe('Process: marcação', () => {
     expect(rev.getAttribute('aria-hidden')).toBe('true');
     expect(rev.hasAttribute('inert')).toBe(true);
     expect(rev.querySelectorAll('[id]').length).toBe(0);
-    expect([...rev.querySelectorAll('[data-level]')].map((m) => m.getAttribute('data-level'))).toEqual(['4', '4', '4', '4']);
+    // 4 quadros estáticos (fallback) + o motivo "vivo" da lente, fixo no nível 4
+    expect([...rev.querySelectorAll('[data-level]')].map((m) => m.getAttribute('data-level'))).toEqual(['4', '4', '4', '4', '4']);
+    expect(rev.querySelectorAll('[data-live]').length).toBe(0);
   });
 
-  it('camada plana: motivo nos níveis 1 a 4, um por quadro', () => {
+  it('camada plana: motivo nos níveis 1 a 4, um por quadro, mais um motivo vivo que segue a etapa', () => {
     const plain = container.querySelector('[data-lens-layer="plain"]')!;
     expect([...plain.querySelectorAll('[data-level]')].map((m) => m.getAttribute('data-level'))).toEqual(['1', '2', '3', '4']);
+    expect(plain.querySelectorAll('[data-live]').length).toBe(1);
   });
 
   it('mapa: 4 etapas, 7 fases, sem a nota interna de premissa', () => {

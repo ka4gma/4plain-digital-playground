@@ -1,26 +1,124 @@
-/* Motivo de fidelidade: caixa quadrada (640 desktop, 320 mobile) definida pelo layout. Cores fixas (independem do modo). */
+/*
+ * Motivo do Process: a página da 4plain em 4 graus de acabamento. Caixa quadrada (640 desktop, 320 mobile) definida pelo layout;
+ * `--q` = 1 unidade da caixa de 640 (cresce e encolhe com ela). Cores fixas (independem do modo).
+ * O nível `--lv` (1..4) vem de `data-level` (fixo) ou de `data-step` da seção (`data-live`); cada camada se liga por opacidade ou clip-path.
+ * Só opacity, transform e clip-path animam. Cascata: 40 ms por bloco (`--d`), na ordem de leitura.
+ */
 .motif {
+  --lv: 1;
+  --on1: clamp(0, calc(2 - var(--lv)), 1);
+  --on2: calc(clamp(0, calc(var(--lv) - 1), 1) * clamp(0, calc(3 - var(--lv)), 1));
+  --on3: clamp(0, calc(var(--lv) - 2), 1);
+  --on4: clamp(0, calc(var(--lv) - 3), 1);
+  --tr: 560ms var(--ps-ease-out);
   position: relative;
   width: 100%;
   height: 100%;
   container-type: inline-size;
 }
 
-.motif[data-panel] {
-  background: var(--neutral-950);
+.motif[data-level='1'] {
+  --lv: 1;
+}
+.motif[data-level='2'] {
+  --lv: 2;
+}
+.motif[data-level='3'] {
+  --lv: 3;
+}
+.motif[data-level='4'] {
+  --lv: 4;
+}
+:global([data-step='1']) .motif[data-live] {
+  --lv: 1;
+}
+:global([data-step='2']) .motif[data-live] {
+  --lv: 2;
+}
+:global([data-step='3']) .motif[data-live] {
+  --lv: 3;
+}
+:global([data-step='4']) .motif[data-live] {
+  --lv: 4;
 }
 
-.motif i {
+.board {
+  --q: calc(100cqw / 640);
+  position: absolute;
+  inset: 0;
+}
+
+/* `:where` zera a especificidade: as classes de cada camada (dot, lens…) sobrescrevem estas bases sem briga de ordem. */
+:where(.motif) i {
   position: absolute;
   display: block;
   font-style: normal;
 }
 
-/* nível 1: pontos e achados */
-.dot {
-  background: var(--neutral-500);
-  border-radius: 50%;
+:where(.motif) b {
+  position: absolute;
+  inset: 0;
+  display: block;
+  font-weight: inherit;
 }
+
+/* fundo escuro: entra no nível 3 (ou sempre, na prévia da lente) */
+.bg {
+  inset: 0;
+  background: var(--neutral-950);
+  opacity: var(--on3);
+  transition: opacity var(--tr) calc(var(--d, 0) * 40ms);
+}
+.motif[data-panel] .bg {
+  opacity: 1;
+}
+
+/* ---------- camadas de cada bloco ---------- */
+.dot {
+  right: auto;
+  bottom: auto;
+  width: calc(var(--q) * 6);
+  height: calc(var(--q) * 6);
+  border-radius: 50%;
+  background: var(--neutral-500);
+  opacity: var(--on1);
+  transition: opacity var(--tr) calc(var(--d, 0) * 40ms);
+}
+
+.outline {
+  border: 1px solid var(--neutral-600);
+  opacity: var(--on2);
+  transition: opacity var(--tr) calc(var(--d, 0) * 40ms);
+}
+
+.fill {
+  clip-path: inset(-30% calc((1 - var(--on3)) * 100%) -30% -2%);
+  transition: clip-path var(--tr) calc(var(--d, 0) * 40ms);
+}
+
+.hi {
+  opacity: var(--on4);
+  transition: opacity var(--tr) calc(var(--d, 0) * 40ms);
+}
+
+.l1 {
+  opacity: var(--on1);
+  transition: opacity var(--tr) calc(var(--d, 0) * 40ms);
+}
+.l2 {
+  opacity: var(--on2);
+  transition: opacity var(--tr) calc(var(--d, 0) * 40ms);
+}
+.l3wipe {
+  clip-path: inset(-30% calc((1 - var(--on3)) * 100%) -30% -2%);
+  transition: clip-path var(--tr) calc(var(--d, 0) * 40ms);
+}
+.l4wipe {
+  clip-path: inset(-30% calc((1 - var(--on4)) * 100%) -30% -2%);
+  transition: clip-path var(--tr) calc(var(--d, 0) * 40ms);
+}
+
+/* ---------- nível 1: achados ---------- */
 .found {
   border: 1px solid var(--lime-500);
   border-radius: 50%;
@@ -29,11 +127,21 @@
   border: 1.5px solid var(--lime-500);
   border-radius: 50%;
 }
-
-/* nível 2: contornos e amostras */
-.outline {
-  border: 1px solid var(--neutral-600);
+@media (prefers-reduced-motion: no-preference) {
+  .ring {
+    animation: breathe 3.2s ease-in-out infinite alternate;
+  }
 }
+@keyframes breathe {
+  from {
+    transform: scale(1);
+  }
+  to {
+    transform: scale(1.07);
+  }
+}
+
+/* ---------- nível 2: paleta e tipografia ---------- */
 .swatch {
   border: 0;
 }
@@ -46,46 +154,192 @@
 .swGray {
   background: var(--neutral-600);
 }
-
-/* níveis 3 e 4: blocos cheios */
-.fLogo {
-  background: none;
+.specDisplay {
+  font-family: var(--font-display);
+  font-size: calc(var(--q) * 34);
+  line-height: calc(var(--q) * 40);
+  color: transparent;
+  -webkit-text-stroke: 1px var(--neutral-300);
+  white-space: nowrap;
 }
+.specBody {
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: calc(var(--q) * 28);
+  line-height: calc(var(--q) * 40);
+  color: var(--neutral-300);
+  white-space: nowrap;
+}
+
+/* ---------- nível 3: conteúdo real ---------- */
 .mark {
   display: block;
   width: 100%;
   height: 100%;
   fill: var(--neutral-500);
 }
-.fNav {
-  background: var(--neutral-600);
+.markHi {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: var(--lime-500);
 }
-.fHead {
-  background: var(--neutral-300);
+
+.navText {
+  display: block;
+  font-family: var(--font-body);
+  font-weight: 600;
+  font-size: calc(var(--q) * 7);
+  line-height: calc(var(--q) * 12);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--neutral-300);
 }
-.fHeadHi {
-  background: var(--neutral-100);
+.navOn {
+  color: var(--lime-500);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.4em;
 }
-.fText {
-  background: var(--neutral-600);
+
+.headText {
+  display: block;
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-size: calc(var(--q) * 35);
+  line-height: calc(var(--q) * 30);
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--neutral-300);
 }
-.fCta {
+.headWhite {
+  color: var(--neutral-100);
+}
+.headLime {
+  color: var(--lime-500);
+}
+
+.body {
+  overflow: hidden;
+  font-family: var(--font-body);
+  font-size: calc(var(--q) * 10);
+  line-height: calc(var(--q) * 16);
+  color: var(--neutral-500);
+}
+
+.ctaFill {
+  display: flex;
+  align-items: center;
+  justify-content: center;
   background: var(--lime-500);
 }
-.fCard {
+.ctaText {
+  font-family: var(--font-body);
+  font-weight: 700;
+  font-size: calc(var(--q) * 12);
+  white-space: nowrap;
+  color: var(--olive-950);
+}
+
+/* lente: o conceito PLAIN SIGHT em miniatura (plano em pontos, lente que revela) */
+.imgFill {
+  overflow: hidden;
+  background-color: var(--neutral-800);
+  background-image: radial-gradient(circle, var(--neutral-600) calc(var(--q) * 1.2), transparent calc(var(--q) * 1.7));
+  background-size: calc(var(--q) * 12) calc(var(--q) * 12);
+}
+.lensRing,
+.lensGlass,
+.lensLime {
+  position: absolute;
+  display: block;
+  inset: auto;
+  left: 12%;
+  top: 50%;
+  width: 76%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transform: translateY(-50%);
+}
+.lensRing {
+  border: max(1px, calc(var(--q) * 1.5)) solid var(--lime-500);
+}
+.lensGlass {
+  background: var(--olive-950);
+}
+.lensLime {
+  overflow: hidden;
+  background-color: var(--olive-950);
+  background-image: radial-gradient(circle, var(--lime-500) calc(var(--q) * 1.4), transparent calc(var(--q) * 1.9));
+  background-size: calc(var(--q) * 9) calc(var(--q) * 9);
+  transform: translateY(-50%) scale(calc(0.82 + 0.18 * var(--on4)));
+  transition: transform var(--tr) calc(var(--d, 0) * 40ms);
+}
+
+/* cartões: gráficos da marca (onda, meio-tom, símbolo) */
+.card {
+  overflow: hidden;
   background: var(--neutral-900);
 }
-.fMark {
+.waveGrey,
+.waveLime {
+  display: block;
+  width: 100%;
+  height: 100%;
+  fill: none;
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
+}
+.waveGrey path,
+.waveLime path {
+  vector-effect: non-scaling-stroke;
+}
+.waveGrey {
+  stroke: var(--neutral-600);
+}
+.waveLime {
+  stroke: var(--lime-500);
+}
+.dotsGrey,
+.dotsLime {
+  position: absolute;
+  inset: 0;
+  display: block;
+  background-size: calc(var(--q) * 12) calc(var(--q) * 12);
+  mask-image: linear-gradient(135deg, #000 15%, transparent 85%);
+}
+.dotsGrey {
+  background-image: radial-gradient(circle, var(--neutral-600) calc(var(--q) * 1.6), transparent calc(var(--q) * 2.1));
+}
+.dotsLime {
+  background-image: radial-gradient(circle, var(--lime-500) calc(var(--q) * 1.6), transparent calc(var(--q) * 2.1));
+}
+.bigMark,
+.bigMarkLime {
+  position: absolute;
+  left: 18%;
+  top: 22%;
+  width: 64%;
+  height: 56%;
+}
+.bigMark {
+  fill: var(--neutral-600);
+}
+.bigMarkLime {
+  fill: var(--lime-500);
+}
+
+/* ---------- nível 4: marcas de acabamento ---------- */
+.underline,
+.mk {
   background: var(--lime-500);
 }
-.fImg {
-  background: var(--neutral-800);
-  overflow: hidden;
-}
-.sil {
-  position: absolute;
-  inset: 8% 6% 0;
-  width: 88%;
-  height: 92%;
-  fill: var(--neutral-500);
+
+@media (prefers-reduced-motion: reduce) {
+  .motif *,
+  .motif {
+    transition: none !important;
+    animation: none !important;
+  }
 }

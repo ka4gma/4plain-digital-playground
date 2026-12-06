@@ -10,6 +10,12 @@ const SQRT1_2 = 0.7071;
 const COLOR = AMB_RGB;
 const AMP = AMB_AMP;
 /** Passo da malha como no Hero (8 px a 1440, proporcional à palavra, mínimo 4,5), para as duas texturas casarem na emenda. */
+/** Entrada em diagonal ao carregar, e o cursor: raio cheio, alcance além dele (px) e quanto os pontos incham e se afastam. */
+const INTRO_MS = 2200;
+const CURSOR_R = 58;
+const CURSOR_REACH = 190;
+const CURSOR_SWELL = 0.14;
+const CURSOR_PUSH = 0.06;
 const pitchFor = (w: number) => {
   const wordW = w >= 768 ? (Math.min(w, 1440) * 1312) / 1440 : (Math.min(w, 741) * 350) / 390;
   return Math.max(4.5, (8 * wordW) / 1312);
@@ -56,14 +62,71 @@ export function PageTexture() {
     let disposed = false;
     let timer = 0;
     const dts: number[] = [];
+    // Movimento: entrada (introStart), cursor suavizado (cx, cy, vx, vy, s = força 0..1) e rolagem. Parado com movimento reduzido ou em captura.
+    let introStart = -1;
+    let tx = -1e5;
+    let ty = -1e5;
+    let cx = -1e5;
+    let cy = -1e5;
+    let vx = 0;
+    let vy = 0;
+    let s = 0;
+    let want = 0;
+    let scrollY = window.scrollY;
+    let lastStep = performance.now();
 
     const draw = () => {
       if (!shown || lost || frozen && lastDraw > 0 && fixedT === null) return;
-      lastDraw = performance.now();
+      const now = performance.now();
+      lastDraw = now;
       const { gl: g, u } = gpu;
+      let intro = 1;
+      if (fixedT === null) {
+        if (introStart < 0) introStart = now;
+        intro = Math.min(1, (now - introStart) / INTRO_MS);
+        const dt = Math.min(0.1, Math.max(0.001, (now - lastStep) / 1000));
+        lastStep = now;
+        const a = 1 - Math.exp(-dt * 12);
+        const nx = cx + (tx - cx) * a;
+        const ny = cy + (ty - cy) * a;
+        vx = vx * 0.6 + Math.max(-900, Math.min(900, (nx - cx) / dt)) * 0.4;
+        vy = vy * 0.6 + Math.max(-900, Math.min(900, (ny - cy) / dt)) * 0.4;
+        cx = nx;
+        cy = ny;
+        s += (want - s) * (1 - Math.exp(-dt * 5));
+      }
       g.clear(g.COLOR_BUFFER_BIT);
-      g.uniform4f(u.uC ?? null, 1, fixedT ?? performance.now() / 1000, AMP, 0);
+      if (s > 0.02) {
+        g.uniform2f(u.uLens ?? null, cx, cy);
+        g.uniform4f(u.uA ?? null, CURSOR_R * s, (CURSOR_R + CURSOR_REACH) * s, vx, vy);
+      } else {
+        g.uniform2f(u.uLens ?? null, -1e5, -1e5);
+        g.uniform4f(u.uA ?? null, 1, 2, 0, 0);
+      }
+      g.uniform4f(u.uB ?? null, intro, CURSOR_SWELL, CURSOR_PUSH, rmax);
+      g.uniform4f(u.uC ?? null, 2, fixedT ?? now / 1000, AMP, fixedT === null ? scrollY : 0);
       g.drawArrays(g.POINTS, 0, count);
+    };
+
+    const onPointer = (e: PointerEvent) => {
+      if (fixedT !== null) return;
+      tx = e.clientX;
+      ty = e.clientY;
+      if (s < 0.03) {
+        cx = tx;
+        cy = ty;
+      }
+      want = 1;
+    };
+    const onPointerOff = () => {
+      want = 0;
+    };
+    // toque/caneta: ao soltar o dedo o efeito sai; com o mouse, soltar o botão não muda nada
+    const onTouchEnd = (e: PointerEvent) => {
+      if (e.pointerType !== 'mouse') want = 0;
+    };
+    const onScrollY = () => {
+      scrollY = window.scrollY;
     };
 
     const build = () => {
@@ -101,7 +164,7 @@ export function PageTexture() {
       g.uniform3f(u.uColor ?? null, COLOR[0], COLOR[1], COLOR[2]);
       g.uniform2f(u.uLens ?? null, -1e5, -1e5);
       g.uniform4f(u.uA ?? null, 1, 2, 0, 0);
-      g.uniform4f(u.uB ?? null, 0, 0, 0, rmax);
+      g.uniform4f(u.uB ?? null, 1, CURSOR_SWELL, CURSOR_PUSH, rmax);
       onScroll();
       draw();
     };
@@ -130,6 +193,11 @@ export function PageTexture() {
           dts.length = 0;
           canvas.dataset.slow = 'true';
         } else {
+          // congela já no desenho final (entrada completa, cursor fora), nunca no meio da entrada
+          introStart = -1e9;
+          want = 0;
+          s = 0;
+          draw();
           frozen = true;
           canvas.dataset.frozen = 'true';
           removeTick?.();
@@ -157,6 +225,12 @@ export function PageTexture() {
     canvas.addEventListener('webglcontextlost', onLost);
     canvas.addEventListener('webglcontextrestored', onRestored);
     window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('scroll', onScrollY, { passive: true });
+    window.addEventListener('pointermove', onPointer, { passive: true });
+    window.addEventListener('pointerup', onTouchEnd, { passive: true });
+    window.addEventListener('pointercancel', onTouchEnd, { passive: true });
+    document.documentElement.addEventListener('pointerleave', onPointerOff);
+    window.addEventListener('blur', onPointerOff);
     window.addEventListener('resize', rebuildSoon);
     build();
     if (fixedT === null) removeTick = motionRef.current.onTick(tick);
@@ -166,6 +240,12 @@ export function PageTexture() {
       window.clearTimeout(timer);
       removeTick?.();
       window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('scroll', onScrollY);
+      window.removeEventListener('pointermove', onPointer);
+      window.removeEventListener('pointerup', onTouchEnd);
+      window.removeEventListener('pointercancel', onTouchEnd);
+      document.documentElement.removeEventListener('pointerleave', onPointerOff);
+      window.removeEventListener('blur', onPointerOff);
       window.removeEventListener('resize', rebuildSoon);
       canvas.removeEventListener('webglcontextlost', onLost);
       canvas.removeEventListener('webglcontextrestored', onRestored);

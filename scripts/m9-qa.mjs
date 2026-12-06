@@ -26,10 +26,10 @@ const axeReport = {};
   check('robots.txt 200 e permite tudo', r.ok && /Allow: \//.test(t), t.replace(/\n/g, ' | ').slice(0, 80));
   const s = await fetch(`${base}/sitemap.xml`);
   check('sitemap.xml responde (vazio sem NEXT_PUBLIC_SITE_URL)', s.ok, String(s.status));
-  const og = await fetch(`${base}/opengraph-image`);
+  const og = await fetch(`${base}/og.png`);
   const ogb = Buffer.from(await og.arrayBuffer());
-  check('opengraph-image 200, PNG 1200×630', og.ok && og.headers.get('content-type') === 'image/png' && ogb.readUInt32BE(16) === 1200 && ogb.readUInt32BE(20) === 630, `${og.status} ${ogb.length}B`);
-  const ic = await fetch(`${base}/icon`);
+  check('og.png 200, PNG 1200×630', og.ok && og.headers.get('content-type') === 'image/png' && ogb.readUInt32BE(16) === 1200 && ogb.readUInt32BE(20) === 630, `${og.status} ${ogb.length}B`);
+  const ic = await fetch(`${base}/icon.png`);
   check('icon (aba) 200 PNG', ic.ok && ic.headers.get('content-type') === 'image/png', String(ic.status));
 }
 
